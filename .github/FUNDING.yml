@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-only
+
+# Links of the "Sponsor" button on GitHub. Keep in sync with src/Dualsmith.Core/Donations.cs.
+ko_fi: cubbins
+custom: ['https://paypal.me/cubbins']

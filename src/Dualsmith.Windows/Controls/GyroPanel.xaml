@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.GyroPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    IsTabStop="False">
+    <c:Columns MinColumnWidth="390">
+        <StackPanel Spacing="12">
+            <c:GyroVerdict Vm="{x:Bind Vm}" />
+            <TextBlock c:BoundText.Text="{x:Bind Vm.Last, Mode=OneWay}" Style="{StaticResource WordsStyle}" />
+            <c:WrapRow>
+                <Button Click="Calibrate" Content="{c:T Key=gyro.CalibrateIt}" Style="{StaticResource AccentButtonStyle}" />
+                <Button
+                    Command="{x:Bind Vm.Reset}"
+                    Content="{c:T Key=calibration.Reset}"
+                    Visibility="{x:Bind Vm.IsCalibrated, Mode=OneWay}" />
+            </c:WrapRow>
+        </StackPanel>
+        <StackPanel Spacing="12">
+            <c:Toggle Header="gyro.Automatic" Setting="{x:Bind Vm.Automatic}" />
+            <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=gyro.AutomaticNote}" />
+        </StackPanel>
+    </c:Columns>
+</UserControl>

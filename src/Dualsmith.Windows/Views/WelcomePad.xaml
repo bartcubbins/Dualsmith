@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Views.WelcomePad"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    IsTabStop="False">
+    <StackPanel Spacing="12">
+        <c:Pad3DView
+            x:Name="Pad"
+            Height="190"
+            Distance="1.12"
+            IsHitTestVisible="False"
+            Opacity="0.28">
+            <c:Pad3DView.OpacityTransition>
+                <ScalarTransition />
+            </c:Pad3DView.OpacityTransition>
+        </c:Pad3DView>
+        <InfoBar
+            x:Name="Problem"
+            IsClosable="False"
+            Severity="Warning"
+            Visibility="Collapsed" />
+        <StackPanel x:Name="Found" Spacing="4" Visibility="Collapsed">
+            <TextBlock
+                x:Name="PadName"
+                HorizontalAlignment="Center"
+                Style="{StaticResource BodyStrongTextBlockStyle}" />
+            <TextBlock x:Name="State" HorizontalAlignment="Center" Style="{StaticResource NoteStyle}" />
+            <TextBlock
+                Margin="0,8,0,0"
+                HorizontalTextAlignment="Center"
+                Style="{StaticResource WordsStyle}"
+                Text="{c:T Key=welcome.TheModelFollows}" />
+        </StackPanel>
+        <StackPanel x:Name="Missing" Spacing="12">
+            <TextBlock
+                HorizontalTextAlignment="Center"
+                Style="{StaticResource NoteStyle}"
+                Text="{c:T Key=app.HowToConnect}" />
+            <Button HorizontalAlignment="Center" Click="OpenBluetooth" Content="{c:T Key=app.BluetoothSettings}" Visibility="{x:Bind HasSettings}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,176 @@
+# SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-only
+
+# Started by a commit named "Release 1.2.0" that adds the changelog. Builds the app for Windows, Linux and Android and
+# creates a draft release. Publishing the draft creates the tag.
+# Without the secrets the release has no Android app and the automatic update is disabled.
+name: Release
+
+on:
+  push:
+    branches: [main, master]
+    # Otherwise every other commit would show skipped jobs.
+    paths: [changelog/**]
+
+permissions:
+  contents: read
+
+# Actions are pinned to commits, because tags can be moved and the actions have access to the secrets.
+jobs:
+  version:
+    if: startsWith(github.event.head_commit.message, 'Release ')
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.name.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The name of the commit is the version of the project
+        id: name
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: bash packaging/release/version.sh "$MESSAGE" >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: version
+    if: needs.version.outputs.version != ''
+    # The packages require at least the glibc version of this system, so it is not the latest Ubuntu.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - name: What native code needs
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev squashfs-tools libopus0
+      - name: Tests
+        run: |
+          dotnet test tests/Dualsmith.Tests/Dualsmith.Tests.csproj --nologo
+          dotnet test tests/Dualsmith.Linux.Tests/Dualsmith.Linux.Tests.csproj --nologo
+      - name: Packages
+        run: bash packaging/linux/package.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux
+          path: out/release/*/*
+          if-no-files-found: error
+          # Only needed if a later job fails.
+          retention-days: 1
+
+  android:
+    needs: version
+    if: needs.version.outputs.version != ''
+    runs-on: windows-2025
+    env:
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - name: Tools for Android
+        shell: pwsh
+        run: |
+          dotnet workload install android
+          if ($LASTEXITCODE -ne 0) { throw 'The workload was not installed' }
+          dotnet build src/Dualsmith.Android/Dualsmith.Android.csproj -t:InstallAndroidDependencies -c Release `
+            "-p:AndroidSdkDirectory=$env:ANDROID_HOME" "-p:JavaSdkDirectory=$env:JAVA_HOME_21_X64" `
+            -p:AcceptAndroidSDKLicenses=true --nologo -v q
+          if ($LASTEXITCODE -ne 0) { throw 'The Android SDK is not complete' }
+      - name: App
+        shell: pwsh
+        run: |
+          dotnet build src/Dualsmith.Android/Dualsmith.Android.csproj -c Release `
+            "-p:AndroidSdkDirectory=$env:ANDROID_HOME" "-p:JavaSdkDirectory=$env:JAVA_HOME_21_X64" --nologo -v q
+          if ($LASTEXITCODE -ne 0) { throw 'The app was not built' }
+      # Android only installs updates signed with the same key, so do not generate one here.
+      - name: No key
+        if: env.HAS_KEY != 'true'
+        shell: bash
+        run: echo "::warning::The secret ANDROID_KEYSTORE is not set, so this release has no app for Android"
+      # The build itself has no access to the key.
+      - name: Signature
+        if: env.HAS_KEY == 'true'
+        shell: pwsh
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          $key = "$env:RUNNER_TEMP/release.jks"
+          [IO.File]::WriteAllBytes($key, [Convert]::FromBase64String($env:KEYSTORE))
+          try { packaging/release/sign-apk.ps1 -Key $key -AndroidSdk $env:ANDROID_HOME }
+          finally { Remove-Item $key }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.HAS_KEY == 'true'
+        with:
+          name: android
+          path: out/release/*/*
+          if-no-files-found: error
+          # Only needed if a later job fails.
+          retention-days: 1
+
+  windows:
+    needs: version
+    if: needs.version.outputs.version != ''
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - name: Tests, installer and zip
+        shell: pwsh
+        run: packaging/release/release.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: out/release/*/*
+          if-no-files-found: error
+          # Only needed if a later job fails.
+          retention-days: 1
+
+  draft:
+    needs: [version, windows, linux, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # to create the draft
+      actions: write  # to delete the uploaded files
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      HAS_UPDATE_KEY: ${{ secrets.UPDATE_KEY != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Each upload contains the version folder, so all files end up in out/release/<version>.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: out/release
+          merge-multiple: true
+      - name: Sums and notes
+        shell: pwsh
+        run: packaging/release/notes.ps1
+      # Without the signature the apps only announce the new version.
+      - name: No key for the updates
+        if: env.HAS_UPDATE_KEY != 'true'
+        run: echo "::warning::The secret UPDATE_KEY is not set, so the apps cannot install this release by themselves"
+      - name: Signature of the sums
+        if: env.HAS_UPDATE_KEY == 'true'
+        env:
+          UPDATE_KEY: ${{ secrets.UPDATE_KEY }}
+          UPDATE_KEY_PASSWORD: ${{ secrets.UPDATE_KEY_PASSWORD }}
+        run: bash packaging/release/sign-sums.sh "out/release/$VERSION/SHA256SUMS.txt"
+      - name: Draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $folder = "out/release/$env:VERSION"
+          $files = Get-ChildItem $folder -File | Where-Object Name -ne 'notes.md' | ForEach-Object FullName
+          gh release create "v$env:VERSION" $files --draft --target $env:GITHUB_SHA --title $env:VERSION `
+            --notes-file "$folder/notes.md"
+          if ($LASTEXITCODE -ne 0) { throw 'The draft was not made' }
+      # Frees the storage of the account.
+      - name: The files are in the draft, the copies of the jobs go
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].id' |
+            while read -r id; do gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; done

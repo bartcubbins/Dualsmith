@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<v:StepDialog
+    x:Class="Dualsmith.Views.DeadzoneDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:v="using:Dualsmith.Views"
+    xmlns:vm="using:Dualsmith.ViewModels"
+    Steps="calibration.PushAndLetGo, calibration.Result">
+    <c:SideBySide x:Name="Sticks" LeftName="common.LeftStick" RightName="common.RightStick">
+        <c:SideBySide.Left>
+            <c:StickPlot x:Name="LeftStick" />
+        </c:SideBySide.Left>
+        <c:SideBySide.Right>
+            <c:StickPlot x:Name="RightStick" />
+        </c:SideBySide.Right>
+        <!--  Manual mode. Same width as the picture above.  -->
+        <c:SideBySide.LeftBelow>
+            <c:SliderRow
+                Margin="30,0"
+                Format="0.#%"
+                Header="calibration.DeadZone"
+                Setting="{x:Bind Vm.ManualLeft}"
+                Step="{x:Bind vm:DeadzoneCalibrationViewModel.Step}"
+                To="{x:Bind vm:DeadzoneCalibrationViewModel.Limit}" />
+        </c:SideBySide.LeftBelow>
+        <c:SideBySide.RightBelow>
+            <c:SliderRow
+                Margin="30,0"
+                Format="0.#%"
+                Header="calibration.DeadZone"
+                Setting="{x:Bind Vm.ManualRight}"
+                Step="{x:Bind vm:DeadzoneCalibrationViewModel.Step}"
+                To="{x:Bind vm:DeadzoneCalibrationViewModel.Limit}" />
+        </c:SideBySide.RightBelow>
+    </c:SideBySide>
+</v:StepDialog>

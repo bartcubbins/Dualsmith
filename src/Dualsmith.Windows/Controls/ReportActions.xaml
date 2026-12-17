@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.ReportActions"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    IsTabStop="False">
+    <StackPanel Spacing="8">
+        <c:Columns MinColumnWidth="200">
+            <Button
+                HorizontalAlignment="Stretch"
+                Click="SavePicture"
+                Content="{c:T Key=health.SavePicture}"
+                ToolTipService.ToolTip="{c:T Key=health.PictureNote}" />
+            <Button
+                HorizontalAlignment="Stretch"
+                Click="CopyPicture"
+                Content="{c:T Key=health.CopyPicture}"
+                ToolTipService.ToolTip="{c:T Key=health.PictureNote}" />
+        </c:Columns>
+        <Button
+            x:Name="FullButton"
+            HorizontalAlignment="Stretch"
+            Click="SaveFull"
+            Content="{c:T Key=health.SaveFull}"
+            ToolTipService.ToolTip="{c:T Key=health.FullNote}" />
+        <TextBlock x:Name="Message" Style="{StaticResource NoteStyle}" Visibility="Collapsed" />
+    </StackPanel>
+</UserControl>

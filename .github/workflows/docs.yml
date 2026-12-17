@@ -1,0 +1,74 @@
+# SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-only
+
+# Started when a release is published, or by hand for an older one. Builds the reference of the code and adds it with the
+# manual to the release as docs.tgz. Then the website builds itself again and takes that file from the latest release.
+# This is not a part of release.yml, so that an error here cannot stop a release.
+name: Documentation
+run-name: Documentation ${{ github.event.release.name || inputs.tag }}
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release, for example v1.0.0
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+# Actions are pinned to commits, because tags can be moved and the actions have access to the secrets.
+jobs:
+  docs:
+    # The website shows only finished versions.
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: windows-2025
+    timeout-minutes: 40
+    permissions:
+      contents: write # to add the file to the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+      # The same tools as in release.yml. MSBuild also takes the two folders from the environment.
+      - name: Tools for Android
+        shell: pwsh
+        run: |
+          "AndroidSdkDirectory=$env:ANDROID_HOME" >> $env:GITHUB_ENV
+          "JavaSdkDirectory=$env:JAVA_HOME_21_X64" >> $env:GITHUB_ENV
+          dotnet workload install android
+          if ($LASTEXITCODE -ne 0) { throw 'The workload was not installed' }
+          dotnet build src/Dualsmith.Android/Dualsmith.Android.csproj -t:InstallAndroidDependencies -c Release `
+            "-p:AndroidSdkDirectory=$env:ANDROID_HOME" "-p:JavaSdkDirectory=$env:JAVA_HOME_21_X64" `
+            -p:AcceptAndroidSDKLicenses=true --nologo -v q
+          if ($LASTEXITCODE -ne 0) { throw 'The Android SDK is not complete' }
+      - name: Reference and manual
+        shell: pwsh
+        run: tools/Docs/build.ps1
+      - name: Into the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload $env:TAG out/docs.tgz --clobber --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) { throw 'The file was not added' }
+      # The address is a secret, because everybody who knows it can start a build.
+      - name: The website builds itself again
+        shell: bash
+        env:
+          HOOK: ${{ secrets.SITE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::The secret SITE_DEPLOY_HOOK is not set, so the website keeps its documentation for now"
+          else
+            curl --fail --silent --show-error --retry 3 --output /dev/null --request POST "$HOOK"
+          fi

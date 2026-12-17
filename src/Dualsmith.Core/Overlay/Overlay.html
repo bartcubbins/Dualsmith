@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<!-- The controller overlay for OBS, see OverlayServer.cs. The app sends the shader constants (OverlayFrame.cs), and
+     this page only renders them. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Dualsmith</title>
+<link rel="icon" href="data:,">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+canvas { display: block; width: 100vw; height: 100vh; }
+#problem { position: fixed; inset: 0; display: none; place-items: center; padding: 24px; font: 600 20px "Segoe UI", sans-serif; color: #fff; text-align: center; text-shadow: 0 1px 4px #000; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="problem">{NeedsWebGl}</div>
+<script>
+"use strict";
+const canvas = document.getElementById("view");
+const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true });
+const colors = gl && gl.getExtension("WEBGL_compressed_texture_s3tc_srgb"), channels = gl && gl.getExtension("EXT_texture_compression_rgtc");
+const smooth = gl && gl.getExtension("EXT_texture_filter_anisotropic");
+const Common = ["Eye", "Lightbar", "Touch0", "Touch1", "PlayerLeds", "PlayerLed5", "Shell", "Center", "Keys", "Ink", "Second", "Sticks", "LampFrom", "LampColor", "RightColor", "LeftColor", "Wall", "ShadowAt", "Shadow", "Slots"];
+const CommonFloats = 16 + Common.length * 4, PieceFloats = 28, Stride = 36;
+
+const text = async path => (await fetch(path)).text();
+const data = async path => (await fetch(path)).arrayBuffer();
+
+function program(vertex, fragment) {
+    const made = gl.createProgram();
+    for (const [type, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, code);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+        gl.attachShader(made, shader);
+    }
+    gl.linkProgram(made);
+    if (!gl.getProgramParameter(made, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(made));
+    const places = {};
+    return { made, place: name => name in places ? places[name] : places[name] = gl.getUniformLocation(made, name) };
+}
+
+function newTexture(wrap) {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+    if (smooth) gl.texParameterf(gl.TEXTURE_2D, smooth.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    return t;
+}
+
+let pad, glow, pieces, materials, label, points, nothing;
+
+// The layout of the file is described in PadModel.cs.
+async function build() {
+    const [pv, pf, gv, gf, model, print] = await Promise.all([text("Pad.vert"), text("Pad.frag"), text("Glow.vert"), text("Glow.frag"), data("Pad.bin"), data("Label.bin")]);
+    pad = program(pv, pf);
+    glow = program(gv, gf);
+    const view = new DataView(model);
+    let at = 0;
+    const int = () => { at += 4; return view.getInt32(at - 4, true); };
+    const bytes = n => { at += n; return new Uint8Array(model, at - n, n); };
+    const read = [];
+    for (let n = int(); n > 0; n--) {
+        const material = view.getUint8(at + 2), alpha = view.getFloat32(at + 3, true);
+        at += 7 + 36;
+        const vertices = int(), indices = int();
+        read.push({ material, alpha, vertices, count: indices, points: bytes(vertices * Stride), order: bytes(indices * 4) });
+    }
+    // The same order as in OverlayFrame.cs: clear plastic goes last.
+    pieces = [...read.filter(p => p.alpha >= 1), ...read.filter(p => p.alpha < 1)];
+
+    points = gl.createVertexArray();
+    nothing = gl.createVertexArray();
+    gl.bindVertexArray(points);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, pieces.reduce((s, p) => s + p.points.length, 0), gl.STATIC_DRAW);
+    const order = new Uint32Array(pieces.reduce((s, p) => s + p.count, 0));
+    let first = 0, start = 0;
+    for (const p of pieces) {
+        gl.bufferSubData(gl.ARRAY_BUFFER, first * Stride, p.points);
+        const own = new Uint32Array(p.order.slice().buffer);
+        for (let i = 0; i < own.length; i++) order[start + i] = own[i] + first;
+        p.start = start;
+        first += p.vertices;
+        start += p.count;
+        delete p.points;
+        delete p.order;
+    }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, order, gl.STATIC_DRAW);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, Stride, 0);
+    gl.vertexAttribPointer(1, 4, gl.SHORT, true, Stride, 12);
+    gl.vertexAttribPointer(2, 4, gl.SHORT, true, Stride, 20);
+    gl.vertexAttribPointer(3, 2, gl.FLOAT, false, Stride, 28);
+    for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
+    gl.bindVertexArray(null);
+
+    const size = int();
+    const texture = (format, block) => {
+        const t = newTexture(gl.REPEAT);
+        let level = 0;
+        for (let n = size; n >= 4; n /= 2) gl.compressedTexImage2D(gl.TEXTURE_2D, level++, format, n, n, 0, bytes(n / 4 * (n / 4) * block));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, level - 1);
+        return t;
+    };
+    materials = [];
+    for (let n = int(); n > 0; n--) materials.push([texture(colors.COMPRESSED_SRGB_S3TC_DXT1_EXT, 8), texture(channels.COMPRESSED_RED_GREEN_RGTC2_EXT, 16), texture(channels.COMPRESSED_RED_RGTC1_EXT, 8)]);
+
+    const about = new DataView(print), [w, h] = [about.getInt32(0, true), about.getInt32(4, true)];
+    label = newTexture(gl.CLAMP_TO_EDGE);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(print, 8, w * h));
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.useProgram(pad.made);
+    ["ColorMap", "NormalMap", "RoughMap", "LabelMap"].forEach((name, i) => gl.uniform1i(pad.place(name), i));
+    const error = gl.getError();
+    if (error) throw new Error("WebGL " + error);
+}
+
+function draw(f) {
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.depthMask(true);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (f.length === 0) return; // no controller
+    const common = p => Common.forEach((name, i) => gl.uniform4fv(p.place(name), f, 16 + i * 4, 4));
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    if (f[16 + Common.indexOf("Wall") * 4 + 2] > 0) {
+        gl.disable(gl.DEPTH_TEST);
+        gl.useProgram(glow.made);
+        common(glow);
+        gl.bindVertexArray(nothing);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(pad.made);
+    common(pad);
+    // Rows of .NET are what OpenGL calls columns, and that is right: it multiplies from the other side.
+    gl.uniformMatrix4fv(pad.place("ViewProj"), false, f, 0, 16);
+    gl.bindVertexArray(points);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, label);
+    let material = -1;
+    pieces.forEach((p, n) => {
+        const at = CommonFloats + n * PieceFloats;
+        gl.depthMask(p.alpha >= 1);
+        if (p.material !== material) {
+            material = p.material;
+            materials[material].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
+        }
+        gl.uniformMatrix4fv(pad.place("World"), false, f, at, 16);
+        gl.uniform4fv(pad.place("Accent"), f, at + 16, 4);
+        gl.uniform4fv(pad.place("Button"), f, at + 20, 4);
+        gl.uniform4fv(pad.place("Misc"), f, at + 24, 4);
+        gl.drawElements(gl.TRIANGLES, p.count, gl.UNSIGNED_INT, p.start * 4);
+    });
+    gl.bindVertexArray(null);
+}
+
+let latest = null, live = null;
+
+function show(frame) {
+    if (latest === null) requestAnimationFrame(() => { const f = latest; latest = null; draw(f); });
+    latest = frame;
+}
+
+// The app knows the camera, so it has to know the shape of the page.
+function connect() {
+    // Drawn bigger and shrunk, or the edges inside textures and highlights are jagged.
+    const scale = Math.min(devicePixelRatio * 1.5, 3000 / Math.max(innerWidth, 1));
+    [canvas.width, canvas.height] = [Math.max(1, Math.round(innerWidth * scale)), Math.max(1, Math.round(innerHeight * scale))];
+    const socket = new WebSocket("ws://" + location.host + "/live?aspect=" + (canvas.width / canvas.height));
+    socket.binaryType = "arraybuffer";
+    socket.onmessage = e => { if (socket === live) show(new Float32Array(e.data)); };
+    socket.onclose = () => {
+        if (socket !== live) return;
+        show(new Float32Array(0));
+        waitForApp();
+    };
+    const old = live;
+    live = socket;
+    if (old) old.close();
+}
+
+// The app was closed or the overlay turned off. It may come back as a newer version, so the page is loaded again.
+function waitForApp() {
+    setTimeout(() => fetch("/").then(r => r.ok ? location.reload() : waitForApp(), waitForApp), 1500);
+}
+
+let resized = 0;
+addEventListener("resize", () => { clearTimeout(resized); resized = setTimeout(() => { if (live) connect(); }, 200); });
+canvas.addEventListener("webglcontextlost", () => setTimeout(() => location.reload(), 1000));
+
+if (!gl || !colors || !channels) document.getElementById("problem").style.display = "grid";
+else build().then(connect, e => { console.error(e); waitForApp(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Views.StickCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:v="using:Dualsmith.Views"
+    xmlns:vm="using:Dualsmith.ViewModels"
+    IsTabStop="False">
+    <c:Card x:Name="All">
+        <c:Columns ColumnSpacing="24" MinColumnWidth="190">
+            <v:StickPlace x:Name="Place" />
+            <c:ResponseGraph x:Name="Graph" VerticalAlignment="Center" ToolTipService.ToolTip="{c:T Key=calibration.AboutTheGraph}" />
+        </c:Columns>
+        <c:Columns ColumnSpacing="24" MinColumnWidth="190">
+            <StackPanel Spacing="12">
+                <c:Choice
+                    Header="calibration.CalibrationAlgorithm"
+                    Items="{x:Bind vm:StickViewModel.Algorithms}"
+                    Setting="{x:Bind Stick.Algorithm}" />
+                <c:Choice
+                    Header="calibration.DeadZoneShape"
+                    Items="{x:Bind vm:StickViewModel.Deadzones}"
+                    Setting="{x:Bind Stick.Deadzone}" />
+                <c:Choice
+                    Header="calibration.ResponseCurve"
+                    Items="{x:Bind vm:StickViewModel.Curves}"
+                    Setting="{x:Bind Stick.Curve}" />
+            </StackPanel>
+            <StackPanel Spacing="3">
+                <c:SliderRow
+                    Format="0%"
+                    Header="calibration.DeadZoneSize"
+                    Setting="{x:Bind Stick.InnerDeadzone}"
+                    To="0.5" />
+                <c:SliderRow
+                    Format="0%"
+                    From="0.6"
+                    Header="calibration.OuterLimit"
+                    Setting="{x:Bind Stick.OuterDeadzone}" />
+                <c:SliderRow
+                    Format="0%"
+                    Header="calibration.AntiDeadZone"
+                    Setting="{x:Bind Stick.AntiDeadzone}"
+                    To="0.4" />
+                <c:SliderRow
+                    From="1"
+                    Header="calibration.CurveStrength"
+                    Setting="{x:Bind Stick.CurveStrength}"
+                    Step="0.1"
+                    To="4" />
+                <c:SliderRow
+                    Format="0%"
+                    From="0.5"
+                    Header="common.Sensitivity"
+                    Setting="{x:Bind Stick.Sensitivity}"
+                    Step="0.05"
+                    To="2" />
+            </StackPanel>
+        </c:Columns>
+        <c:WrapRow Gap="20">
+            <CheckBox MinWidth="0" Content="{c:T Key=calibration.CircleSquare}" IsChecked="{x:Bind Stick.CircleToSquare.Value, Mode=TwoWay}" />
+            <CheckBox MinWidth="0" Content="{c:T Key=common.InvertX}" IsChecked="{x:Bind Stick.InvertX.Value, Mode=TwoWay}" />
+            <CheckBox MinWidth="0" Content="{c:T Key=common.InvertY}" IsChecked="{x:Bind Stick.InvertY.Value, Mode=TwoWay}" />
+        </c:WrapRow>
+    </c:Card>
+</UserControl>

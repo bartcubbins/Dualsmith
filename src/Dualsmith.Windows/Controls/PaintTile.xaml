@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.PaintTile"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+    <ToggleButton
+        x:Name="Tile"
+        Padding="10,8,10,10"
+        VerticalAlignment="Stretch"
+        HorizontalContentAlignment="Stretch"
+        Click="Choose"
+        Style="{StaticResource TileStyle}">
+        <StackPanel Spacing="4">
+            <!--  The picture has a transparent margin for the glow.  -->
+            <Image x:Name="Picture" Height="92" Margin="-8,-6" />
+            <TextBlock
+                x:Name="Words"
+                HorizontalAlignment="Center"
+                HorizontalTextAlignment="Center"
+                MaxLines="1"
+                Style="{StaticResource WordsStyle}"
+                TextTrimming="CharacterEllipsis"
+                TextWrapping="NoWrap" />
+        </StackPanel>
+    </ToggleButton>
+</UserControl>

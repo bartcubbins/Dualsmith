@@ -1,0 +1,14 @@
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<ListView
+    x:Class="Dualsmith.Controls.SideList"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    SelectionMode="Single">
+    <ListView.ItemsPanel>
+        <ItemsPanelTemplate>
+            <c:EqualRowsPanel />
+        </ItemsPanelTemplate>
+    </ListView.ItemsPanel>
+</ListView>

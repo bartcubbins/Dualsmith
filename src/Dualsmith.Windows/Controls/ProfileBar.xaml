@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.ProfileBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    MaxWidth="1400"
+    IsTabStop="False">
+    <Border Padding="14,10" Style="{StaticResource CardStyle}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+            <c:GameIcon x:Name="Icon" Size="40" />
+            <StackPanel
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Spacing="1">
+                <TextBlock x:Name="Heading" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                <TextBlock x:Name="State" />
+            </StackPanel>
+            <StackPanel
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                Orientation="Horizontal"
+                Spacing="8">
+                <Button
+                    x:Name="TurnOn"
+                    Click="Start"
+                    Content="{c:T Key=games.TurnOn}"
+                    Style="{StaticResource AccentButtonStyle}" />
+                <Button Click="GoBack" Content="{c:T Key=games.ToProfiles}" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

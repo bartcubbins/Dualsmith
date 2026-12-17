@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Views.ConnectionPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:vm="using:Dualsmith.ViewModels"
+    IsTabStop="False">
+    <StackPanel Spacing="12">
+        <c:Columns MinColumnWidth="120" SkipsHidden="True">
+            <c:StatTile
+                Caption="common.RateHz"
+                ToolTipService.ToolTip="{c:T Key=tester.TheRateIsSetByTheController}"
+                Value="{x:Bind Vm.Rate, Mode=OneWay}" />
+            <c:StatTile Caption="tester.IntervalAvgMaxMs" Value="{x:Bind Vm.Interval, Mode=OneWay}" />
+            <c:StatTile
+                Caption="tester.EmulationDelay"
+                ToolTipService.ToolTip="{c:T Key=tester.AboutTheDelay}"
+                Value="{x:Bind Vm.Delay, Mode=OneWay}"
+                Visibility="{x:Bind c:VisibleIf.Filled(Vm.Delay), Mode=OneWay}" />
+            <c:StatTile Caption="tester.Dropped" Value="{x:Bind Vm.Dropped, Mode=OneWay}" />
+            <c:StatTile Caption="tester.CRCErrors" Value="{x:Bind Vm.CrcErrors, Mode=OneWay}" />
+            <c:StatTile
+                Caption="tester.Reports"
+                ToolTipService.ToolTip="{c:T Key=tester.ReportsAlwaysGrow}"
+                Value="{x:Bind Vm.Total, Mode=OneWay}" />
+        </c:Columns>
+        <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=tester.LongestPause}" />
+                    <c:Hint Keys="tester.AboutThePauses" />
+                </StackPanel>
+                <StackPanel
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <c:LinkBars Quality="{x:Bind Vm.Chart.Quality, Mode=OneWay}" />
+                    <TextBlock VerticalAlignment="Center" Text="{x:Bind Vm.Chart.QualityText, Mode=OneWay}" />
+                </StackPanel>
+            </Grid>
+            <c:LinkChart
+                AutomationProperties.Name="{c:T Key=tester.LongestPause}"
+                Curve="{x:Bind Vm.Chart.Curve, Mode=OneWay}" />
+        </StackPanel>
+        <c:Columns MinColumnWidth="200">
+            <c:Choice
+                Header="tester.ChartSpeed"
+                Items="{x:Bind vm:LinkChartViewModel.PointChoices}"
+                Setting="{x:Bind Vm.Chart.PointMs}" />
+            <c:Choice
+                Header="tester.ChartLength"
+                Items="{x:Bind vm:LinkChartViewModel.LengthChoices}"
+                Setting="{x:Bind Vm.Chart.Seconds}" />
+        </c:Columns>
+        <TextBlock
+            x:Name="AboutBluetooth"
+            Style="{StaticResource NoteStyle}"
+            Text="{c:T Key=sound.BluetoothQuality}"
+            Visibility="Collapsed" />
+    </StackPanel>
+</UserControl>

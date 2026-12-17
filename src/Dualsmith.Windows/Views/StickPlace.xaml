@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Views.StickPlace"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    IsTabStop="False">
+    <StackPanel Spacing="4">
+        <TextBlock x:Name="Heading" HorizontalAlignment="Center" Style="{StaticResource WordsStyle}" />
+        <Viewbox MaxWidth="200" MaxHeight="200">
+            <c:StickPlot x:Name="Plot" />
+        </Viewbox>
+        <TextBlock
+            x:Name="Quality"
+            HorizontalAlignment="Center"
+            HorizontalTextAlignment="Center"
+            Style="{StaticResource NoteStyle}" />
+    </StackPanel>
+</UserControl>

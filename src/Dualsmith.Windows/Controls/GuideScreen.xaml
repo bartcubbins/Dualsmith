@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.GuideScreen"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:v="using:Dualsmith.Views"
+    IsTabStop="False">
+    <Border CornerRadius="10" Style="{StaticResource IconTileStyle}">
+        <StackPanel Spacing="12">
+            <Border
+                x:Name="Place"
+                Height="220"
+                Background="Transparent"
+                SizeChanged="KeepAspectRatio"
+                Tapped="ToggleByTap">
+                <!--  Not a tab stop.  -->
+                <v:GuideStage x:Name="Stage" IsTabStop="False" />
+            </Border>
+            <Grid
+                Margin="14,0,18,12"
+                ColumnDefinitions="Auto,*,Auto"
+                ColumnSpacing="14">
+                <Button
+                    x:Name="Play"
+                    Padding="8"
+                    Click="ToggleByClick"
+                    CornerRadius="16">
+                    <FontIcon x:Name="Sign" FontSize="16" />
+                </Button>
+                <Grid x:Name="Line" Grid.Column="1" ColumnSpacing="5" />
+                <TextBlock
+                    x:Name="Count"
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource NoteStyle}" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

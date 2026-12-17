@@ -1,0 +1,479 @@
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  Warning colours for the dark theme: slate and pale sand instead of the brown and yellow of WinUI.  -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="SystemFillColorCautionBrush" Color="#D9CDA8" />
+            <SolidColorBrush x:Key="SystemFillColorCautionBackgroundBrush" Color="#2C313A" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#2C313A" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityIconBackground" Color="#D9CDA8" />
+        </ResourceDictionary>
+        <!--  Same values as in WinUI. Without them Uno would keep the dark colours after a theme change.  -->
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="SystemFillColorCautionBrush" Color="#9D5D00" />
+            <SolidColorBrush x:Key="SystemFillColorCautionBackgroundBrush" Color="#FFF4CE" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!--
+        The app font under the resource name used by WinUI, and the monospaced font for codes and changing numbers.
+    -->
+    <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/Fonts/Geist.ttc#Dualsmith Geist</FontFamily>
+    <FontFamily x:Key="MonoFont">ms-appx:///Assets/Fonts/GeistMono.ttc#Dualsmith Geist Mono</FontFamily>
+
+    <!--  The WinUI text styles reference their own font, so they are redefined with the app font.  -->
+    <Style x:Key="TextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+    </Style>
+    <Style TargetType="TextBlock" BasedOn="{StaticResource TextStyle}" />
+    <Style x:Key="CaptionTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource TextStyle}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="BodyStrongTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource TextStyle}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="SubtitleTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="OpticalMarginAlignment" Value="TrimSideBearings" />
+    </Style>
+    <Style x:Key="TitleTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
+        <Setter Property="FontSize" Value="28" />
+    </Style>
+    <Style x:Key="CardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="18,16" />
+    </Style>
+
+    <!--  Badge for new or undocumented features.  -->
+    <Style x:Key="ExperimentalStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Padding" Value="8,1,8,2" />
+    </Style>
+    <Style x:Key="ExperimentalTextStyle" TargetType="TextBlock" BasedOn="{StaticResource TextStyle}">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+    </Style>
+
+    <!--  Placeholder frame.  -->
+    <Style x:Key="AccentFrameStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style x:Key="SampleStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{ThemeResource ControlStrongStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+
+    <!--  Small label on top of a picture.  -->
+    <Style x:Key="CalloutStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource SolidBackgroundFillColorQuarternaryBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource SurfaceStrokeColorFlyoutBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12,6,12,7" />
+    </Style>
+
+    <!--
+        Selectable picture: a ring and a tick mark the selection instead of a filled background. A faint ring follows the
+        mouse, because the background alone hardly changes in the light theme.
+    -->
+    <Style x:Key="TileStyle" TargetType="ToggleButton">
+        <Setter Property="Padding" Value="8,8,8,10" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="-3" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <!--  Every state names both values, otherwise they would jump back instead of fading.  -->
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Badge" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Back.Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
+                                    </VisualState.Setters>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="0.4" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Badge" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Back.Background" Value="{ThemeResource ControlFillColorTertiaryBrush}" />
+                                    </VisualState.Setters>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="0.7" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Badge" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Badge" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Checked">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Badge" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Back.Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
+                                    </VisualState.Setters>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Badge" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Back.Background" Value="{ThemeResource ControlFillColorTertiaryBrush}" />
+                                    </VisualState.Setters>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Badge" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="CheckedDisabled">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Badge" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Indeterminate">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Badge" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="IndeterminatePointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Back.Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
+                                    </VisualState.Setters>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="0.4" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Badge" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="IndeterminatePressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Back.Background" Value="{ThemeResource ControlFillColorTertiaryBrush}" />
+                                    </VisualState.Setters>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="0.7" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Badge" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="IndeterminateDisabled">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="Badge" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Back" Background="{ThemeResource ControlFillColorDefaultBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="{TemplateBinding CornerRadius}" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" />
+                        <Border x:Name="Ring" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" BorderThickness="2" CornerRadius="{TemplateBinding CornerRadius}"
+                                IsHitTestVisible="False" Opacity="0" />
+                        <Border x:Name="Badge" Width="20" Height="20" Margin="0,-7,-7,0" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="10" IsHitTestVisible="False" Opacity="0">
+                            <FontIcon FontSize="11" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Glyph="&#xE73E;" />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="PopupStyle" TargetType="Grid">
+        <Setter Property="Background" Value="{ThemeResource ApplicationPageBackgroundThemeBrush}" />
+    </Style>
+
+    <!--  The controller in the button map. Its parts are only visible if they are highlighted.  -->
+    <Style x:Key="PadPartStyle" TargetType="Path">
+        <Setter Property="Fill" Value="Transparent" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+    </Style>
+    <Style x:Key="PadPartDrawnStyle" TargetType="Path" BasedOn="{StaticResource PadPartStyle}">
+        <Setter Property="Fill" Value="{ThemeResource SolidBackgroundFillColorQuarternaryBrush}" />
+        <Setter Property="Stroke" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+    </Style>
+    <Style x:Key="PadPartChangedStyle" TargetType="Path" BasedOn="{StaticResource PadPartStyle}">
+        <Setter Property="Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+        <Setter Property="StrokeThickness" Value="2.5" />
+    </Style>
+    <Style x:Key="PadPartHeldStyle" TargetType="Path" BasedOn="{StaticResource PadPartStyle}">
+        <Setter Property="Fill" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+        <Setter Property="Stroke" Value="White" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+        <Setter Property="Opacity" Value="0.85" />
+    </Style>
+    <!--  Dark outline around a highlighted part, because the controller may have the same colour.  -->
+    <Style x:Key="PadShadeStyle" TargetType="Path">
+        <Setter Property="Stroke" Value="#90000000" />
+        <Setter Property="StrokeThickness" Value="5" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style x:Key="PadLabelStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Padding" Value="8,2,8,3" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="PadLabelMarkedStyle" TargetType="Button" BasedOn="{StaticResource PadLabelStyle}">
+        <Setter Property="BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+    </Style>
+    <!--  The label of the button under the mouse or pressed on the controller.  -->
+    <Style x:Key="PadLabelHeldStyle" TargetType="Button" BasedOn="{StaticResource PadLabelMarkedStyle}">
+        <Setter Property="Background">
+            <Setter.Value>
+                <SolidColorBrush Opacity="0.2" Color="{ThemeResource SystemAccentColor}" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="PadCapStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Height" Value="25" />
+        <Setter Property="MinWidth" Value="32" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="PadCapTextStyle" TargetType="TextBlock" BasedOn="{StaticResource TextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="PadTargetStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="PadTargetNoneStyle" TargetType="TextBlock" BasedOn="{StaticResource PadTargetStyle}">
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
+    </Style>
+    <Style x:Key="PadTargetChangedStyle" TargetType="TextBlock" BasedOn="{StaticResource PadTargetStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+    </Style>
+    <Style x:Key="PadLinkStyle" TargetType="Path">
+        <Setter Property="Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
+    <Style x:Key="AccentIconStyle" TargetType="FontIcon">
+        <Setter Property="FontFamily" Value="ms-appx:///Assets/Icons.ttf#Dualsmith Icons, Segoe Fluent Icons, Segoe MDL2 Assets" />
+        <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+    </Style>
+
+    <!--  Number badge of a calibration step.  -->
+    <Style x:Key="BadgeStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+        <Setter Property="CornerRadius" Value="13" />
+        <Setter Property="Width" Value="26" />
+        <Setter Property="Height" Value="26" />
+    </Style>
+    <Style x:Key="BadgeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!--  Icon-only button, described by a tooltip.  -->
+    <Style x:Key="RoundButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="CornerRadius" Value="15" />
+    </Style>
+
+    <!--  Button without a visible background until it is hovered.  -->
+    <Style x:Key="PlainButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style x:Key="WordsStyle" TargetType="TextBlock" BasedOn="{StaticResource TextStyle}">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="NoteStyle" TargetType="TextBlock" BasedOn="{StaticResource TextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style x:Key="AccentNoteStyle" TargetType="TextBlock" BasedOn="{StaticResource NoteStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+    </Style>
+
+    <!--  Check results.  -->
+    <Style x:Key="GoodNoteStyle" TargetType="TextBlock" BasedOn="{StaticResource NoteStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+    </Style>
+    <Style x:Key="FairNoteStyle" TargetType="TextBlock" BasedOn="{StaticResource NoteStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+    </Style>
+    <Style x:Key="BadNoteStyle" TargetType="TextBlock" BasedOn="{StaticResource NoteStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+    </Style>
+
+    <!--  A button in the tester: not pressed yet, pressed, pressed before, bouncing.  -->
+    <Style x:Key="KeyStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Height" Value="34" />
+    </Style>
+    <Style x:Key="KeyHeldStyle" TargetType="Border" BasedOn="{StaticResource KeyStyle}">
+        <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+    </Style>
+    <Style x:Key="KeySeenStyle" TargetType="Border" BasedOn="{StaticResource KeyStyle}">
+        <Setter Property="Background" Value="{ThemeResource SystemFillColorSuccessBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+    </Style>
+    <Style x:Key="KeyBouncedStyle" TargetType="Border" BasedOn="{StaticResource KeyStyle}">
+        <Setter Property="Background" Value="{ThemeResource SystemFillColorCautionBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource SystemFillColorCautionBrush}" />
+    </Style>
+    <Style x:Key="KeyTextStyle" TargetType="TextBlock" BasedOn="{StaticResource TextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="KeyTextHeldStyle" TargetType="TextBlock" BasedOn="{StaticResource KeyTextStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+    </Style>
+
+    <!--  Ring around the selected colour.  -->
+    <Style x:Key="RingStyle" TargetType="Shape">
+        <Setter Property="Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+        <Setter Property="StrokeThickness" Value="2" />
+    </Style>
+
+    <!--  The current step of a guide.  -->
+    <Style x:Key="StepNowStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+    </Style>
+
+    <!--  The app window in a guide, and a dialog inside it.  -->
+    <Style x:Key="GuideWindowStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource SolidBackgroundFillColorBaseBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource SurfaceStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style x:Key="GuideTitleStyle" TargetType="Border">
+        <Setter Property="Padding" Value="16,11,16,9" />
+    </Style>
+    <Style x:Key="GuideSmokeStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource SmokeFillColorDefaultBrush}" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style x:Key="GuideDialogStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource SolidBackgroundFillColorBaseBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource SurfaceStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style x:Key="GuideDialogTopStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource LayerFillColorAltBrush}" />
+        <Setter Property="Padding" Value="24" />
+        <Setter Property="CornerRadius" Value="8,8,0,0" />
+    </Style>
+    <Style x:Key="GuideFootStyle" TargetType="Border">
+        <Setter Property="Padding" Value="24" />
+    </Style>
+
+    <!--  Background of a game icon.  -->
+    <Style x:Key="IconTileStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style x:Key="ChipStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="12,3,4,3" />
+    </Style>
+
+    <!--  List row with a separator above it.  -->
+    <Style x:Key="DividedStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+
+    <Style x:Key="ValueStyle" TargetType="TextBlock" BasedOn="{StaticResource TextStyle}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!--  Slider value.  -->
+    <Style x:Key="NumberStyle" TargetType="TextBlock" BasedOn="{StaticResource ValueStyle}">
+        <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    </Style>
+
+    <Style x:Key="MonoStyle" TargetType="TextBlock" BasedOn="{StaticResource TextStyle}">
+        <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+    </Style>
+
+    <!--  Theme-aware colours for plots drawn in code.  -->
+    <Style x:Key="PlotGrid" TargetType="Shape">
+        <Setter Property="Stroke" Value="{ThemeResource ControlStrongStrokeColorDefaultBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+    </Style>
+    <Style x:Key="PlotDisk" TargetType="Shape">
+        <Setter Property="Fill" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+        <Setter Property="Stroke" Value="{ThemeResource ControlStrongStrokeColorDefaultBrush}" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+    </Style>
+    <Style x:Key="PlotLine" TargetType="Shape">
+        <Setter Property="Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+    <Style x:Key="PlotAccent" TargetType="Shape">
+        <Setter Property="Fill" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+    </Style>
+    <Style x:Key="PlotBad" TargetType="Shape">
+        <Setter Property="Fill" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+    </Style>
+    <Style x:Key="PlotMuted" TargetType="Shape">
+        <Setter Property="Fill" Value="{ThemeResource TextFillColorTertiaryBrush}" />
+    </Style>
+</ResourceDictionary>

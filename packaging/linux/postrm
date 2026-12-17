@@ -1,0 +1,16 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# The settings in the folders of the users stay.
+set -e
+
+if [ -d /run/udev ] && command -v udevadm > /dev/null; then
+    udevadm control --reload || true
+fi
+
+if [ "$1" = purge ]; then
+    # The app itself puts these there for the virtual USB ports, after it has asked.
+    rm -f /etc/udev/rules.d/70-dualsmith.rules /etc/udev/rules.d/71-dualsmith-usb.rules
+    rm -f /etc/modules-load.d/dualsmith.conf
+fi

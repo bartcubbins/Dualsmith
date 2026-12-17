@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.EmulationTile"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:core="using:Dualsmith.Core"
+    IsTabStop="False">
+    <ToggleButton
+        x:Name="Tile"
+        Padding="12,16,12,15"
+        VerticalAlignment="Stretch"
+        AutomationProperties.Name="{x:Bind core:Loc.T(Choice.Name)}"
+        Click="Choose"
+        Style="{StaticResource TileStyle}">
+        <StackPanel VerticalAlignment="Center" Spacing="5">
+            <StackPanel
+                HorizontalAlignment="Center"
+                Opacity="{x:Bind TitleOpacity}"
+                Orientation="Horizontal"
+                Spacing="8">
+                <FontIcon
+                    FontSize="20"
+                    Glyph="{x:Bind Glyph}"
+                    Style="{StaticResource AccentIconStyle}" />
+                <TextBlock
+                    FontSize="16"
+                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    Text="{x:Bind core:Loc.T(Choice.Name)}" />
+            </StackPanel>
+            <c:Badge Visibility="{x:Bind Choice.IsExperimental}" />
+            <TextBlock
+                FontSize="12"
+                HorizontalTextAlignment="Center"
+                Opacity="0.75"
+                Text="{x:Bind Note}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+    </ToggleButton>
+</UserControl>

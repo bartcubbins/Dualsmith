@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Pictures for Microsoft Store</title>
+<!-- They look like the web site. "?splash", "?poster", "?box" and "?hero" are the controller in its field of dots, "?shot=home"
+     is a screenshot of the app with a title, "?tile" the icon. make.ps1 saves them all. -->
+<style>
+  @font-face { font-family: Geist; src: url("../../src/Dualsmith.Core/Assets/Fonts/geist_regular.ttf"); }
+  @font-face { font-family: Geist; font-weight: 600; src: url("../../src/Dualsmith.Core/Assets/Fonts/geist_semibold.ttf"); }
+  :root { --page: #14171d; --ink: #e8ebf0; --quiet: #b3bbc8; --blue: #2f62b4; --light: #8ab2ea; }
+  body { margin: 0; }
+  main { position: relative; height: 100vh; overflow: hidden; color: var(--ink); font-family: Geist; background: var(--page); }
+  main > * { position: absolute; }
+  .room, .grain, canvas { inset: 0; width: 100%; height: 100%; }
+
+  /* The light on the wall. The grain keeps it free of stripes. */
+  .room {
+    background:
+      radial-gradient(48% 60% at 92% 12%, #5d95d41c, transparent),
+      radial-gradient(75% 62% at 50% var(--middle), color-mix(in oklab, var(--blue) 20%, var(--page)), var(--page) 100%);
+  }
+  .grain {
+    opacity: .02;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .aura {
+    left: 50%; top: var(--middle); width: calc(var(--pad) * 1.5); aspect-ratio: 1.45; transform: translate(-50%, -52%);
+    background: radial-gradient(50% 50%, color-mix(in oklab, var(--blue) 72%, transparent), color-mix(in oklab, var(--blue) 34%, transparent) 50%, color-mix(in oklab, var(--blue) 9%, transparent) 78%, transparent);
+  }
+  .pad { left: 50%; top: var(--middle); width: var(--pad); transform: translate(-50%, -50%); }
+
+  h1 { margin: 0; font-weight: 600; line-height: 1; letter-spacing: -.025em; }
+  p { margin: 0; line-height: 1.38; color: var(--quiet); text-wrap: balance; }
+  .name { left: 0; right: 0; text-align: center; }
+  .name p { margin: .55em auto 0; }
+
+  /* Windows puts the picture on a plain colour, the one in Package.appxmanifest. So everything goes out inside of it. */
+  .splash, .tile { background: none; }
+
+  .shot h1, .shot p { left: 0; right: 0; text-align: center; }
+  .shot h1 { top: 60px; font-size: 60px; }
+  .shot p { top: 135px; font-size: 27px; }
+  .shot .window { left: 50%; top: 208px; width: 1450px; transform: translateX(-50%); border-radius: 12px; box-shadow: 0 0 0 1px #ffffff1f, 0 30px 90px #000a; }
+</style>
+<body>
+<main></main>
+<script>
+  // The width of the controller and the middle of its height, as parts of the picture. Reach: how far the dots go.
+  const looks = {
+    splash: { pad: .37, middle: .5, reach: .8 },
+    poster: { pad: .66, middle: .4, reach: .8, name: .69, size: 104, text: 36 },
+    box: { pad: .6, middle: .38, reach: .95, name: .695, size: 118, text: 36 },
+    hero: { pad: .42, middle: .5, reach: 1.25 },
+  };
+  const lead = 'Haptics, adaptive triggers and sound for your DualSense on a PC, without a cable.';
+  const shots = {
+    home: ['Your DualSense, at home on a PC', 'Everything about the controller in one place'],
+    paint: ['Paint it your way', 'Any colour, from matte to chrome, for every controller'],
+    lighting: ['Light with a life of its own', '19 effects that follow music, buttons or the screen'],
+    games: ['A profile for every game', 'It turns on together with the game'],
+    tester: ['Everything checked', 'Buttons, sticks, triggers, motors and sensors'],
+    sound: ['Sound without a cable', 'Speaker, headphones and microphone over Bluetooth (experimental)'],
+  };
+  const main = document.querySelector('main'), query = new URLSearchParams(location.search);
+  const shot = query.get('shot'), kind = shot ? 'shot' : [...query.keys()][0] ?? 'hero';
+  const width = innerWidth, height = innerHeight;
+  main.className = kind;
+
+  const add = html => main.insertAdjacentHTML('beforeend', html);
+  const clamp = v => Math.max(0, Math.min(1, v));
+
+  function paper() {
+    const canvas = document.createElement('canvas'), scale = devicePixelRatio;
+    [canvas.width, canvas.height] = [width * scale, height * scale];
+    main.append(canvas);
+    const g = canvas.getContext('2d');
+    g.scale(scale, scale);
+    return g;
+  }
+
+  /** The outer edge of a grip at a height, see pictures/field.js of the web site. Everything in heights of its picture. */
+  const Grip = [[-.218, .524], [-.11, .551], [.02, .57], [.15, .581], [.26, .581], [.346, .566]];
+
+  function edgeAt(y) {
+    const below = Grip.findIndex(([gripY]) => gripY > y);
+    if (below <= 0) return Grip.at(below)[1];
+    const [y0, x0] = Grip[below - 1], [y1, x1] = Grip[below];
+    return x0 + (x1 - x0) * (y - y0) / (y1 - y0);
+  }
+
+  /** A push of Haptics runs through the dots, away from the grips. */
+  function dots({ pad, middle, reach }) {
+    const g = paper(), size = pad * width / 1.162, gap = size * .044;
+    g.fillStyle = '#7aa7e6';
+    for (let row = -11; row <= 11; row++) {
+      const y = row * .044, k = clamp((.5 - Math.abs(y)) / .2), nearMiddle = k * k * (3 - 2 * k);
+      for (let across = gap / 2; across < width / 2 + gap; across += gap) {
+        const out = across / size - edgeAt(y);
+        if (out < .03) continue; // the controller is there
+
+        const far = Math.hypot(out, Math.max(0, Math.abs(y) - .16) * 1.3), fade = clamp(1 - far / reach) * nearMiddle;
+        if (!fade) continue;
+
+        const power = clamp(.35 + .8 * Math.cos((.2 - far * 1.3) * 1.9));
+        const push = power ** 2 * (.6 + .4 * Math.sin(far * 33 - 2.8)) * fade;
+        g.globalAlpha = .13 * fade + .85 * push;
+        for (const side of [-1, 1]) {
+          g.beginPath();
+          g.arc(width / 2 + side * across, height * middle + row * gap, gap * (.07 + .24 * push), 0, 2 * Math.PI);
+          g.fill();
+        }
+      }
+    }
+  }
+
+  /** The thin lines behind the page, see ribbon.js of the web site. */
+  function ribbon() {
+    const g = paper(), time = 40, Lines = 20;
+    g.lineWidth = 1.2;
+    g.strokeStyle = '#7e9fd6';
+    for (let i = 0; i < Lines; i++) {
+      const line = i / (Lines - 1) - .5;
+      g.globalAlpha = .22 - .32 * Math.abs(line); // the outer ones are the weakest
+      g.beginPath();
+      for (let x = -14; x <= width + 14; x += 14) {
+        const u = x / width, turn = Math.sin(u * 3.4 + time * .13);
+        const y = .52 + .15 * Math.sin(u * 4.1 - time * .17) + .04 * Math.sin(u * 8.7 + time * .21) + line * .46 * turn
+          + .035 * Math.sin(u * 6 + line * 6 + time * .19);
+        g.lineTo(x, y * height);
+      }
+      g.stroke();
+    }
+  }
+
+  function room(middle) {
+    main.style.setProperty('--middle', `${middle * 100}%`);
+    add('<div class="room"></div><div class="grain"></div>');
+  }
+
+  if (kind === 'tile') {
+    add('<img src="../icon.svg" style="display: block; width: 100%">');
+  } else if (shot) {
+    const [title, text] = shots[shot];
+    room(.42);
+    ribbon();
+    add(`<h1>${title}</h1><p>${text}</p><img class="window" src="windows/${shot}.png">`);
+  } else {
+    const look = looks[kind];
+    main.style.setProperty('--pad', `${look.pad * width}px`);
+    if (kind === 'splash') main.style.setProperty('--middle', '50%');
+    else room(look.middle);
+    add('<div class="aura"></div>');
+    dots(look);
+    add('<img class="pad" src="pad.png">');
+    if (look.name) {
+      add(`<div class="name" style="top: ${look.name * 100}%"><h1 style="font-size: ${look.size}px">Dualsmith</h1>
+        <p style="font-size: ${look.text}px; width: ${look.text * 17}px">${lead}</p></div>`);
+    }
+  }
+</script>
+</body>
+</html>

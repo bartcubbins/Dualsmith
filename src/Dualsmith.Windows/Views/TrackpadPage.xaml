@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<c:DevicePage
+    x:Class="Dualsmith.Views.TrackpadPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:vm="using:Dualsmith.ViewModels">
+    <c:DevicePage.Resources>
+        <DataTemplate x:Key="Shortcut" x:DataType="vm:ShortcutRow">
+            <StackPanel Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Width="170" Style="{StaticResource WordsStyle}" Text="{x:Bind Title}" />
+                    <c:Choice
+                        Width="260"
+                        Items="{x:Bind vm:ShortcutsViewModel.Possible}"
+                        Setting="{x:Bind Action}"
+                        SpokenName="{x:Bind Title}" />
+                </StackPanel>
+                <c:KeyPicker
+                    Width="260"
+                    Margin="178,0,0,0"
+                    HorizontalAlignment="Left"
+                    Key="{x:Bind Key}"
+                    SpokenName="{x:Bind Title}"
+                    Visibility="{x:Bind c:VisibleIf.Key(Action.Value), Mode=OneWay}" />
+            </StackPanel>
+        </DataTemplate>
+    </c:DevicePage.Resources>
+    <c:Tabs x:Name="Sections" Changed="Remember">
+        <c:Tab Title="common.TouchpadAsAMouse" Glyph="&#xEFA5;">
+            <StackPanel Spacing="12">
+                <InfoBar
+                    Title="{c:T Key=touchpad.TheTouchpadIsUsedByEmulation}"
+                    IsClosable="False"
+                    IsOpen="True"
+                    Message="{c:T Key=touchpad.ItIsPassedToTheGame}"
+                    Severity="Informational"
+                    Visibility="{x:Bind Vm.IsTaken, Mode=OneWay}" />
+                <c:Columns MinColumnWidth="380">
+                    <c:Card Title="common.Check" Glyph="&#xEFA5;">
+                        <c:TouchpadPlot x:Name="Plot" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            Style="{StaticResource MonoStyle}"
+                            Text="{x:Bind Vm.Fingers, Mode=OneWay}" />
+                    </c:Card>
+                    <c:Card Title="common.TouchpadAsAMouse" Glyph="&#xE962;">
+                        <c:Toggle Header="touchpad.ControlThePointer" Setting="{x:Bind Vm.Enabled}" />
+                        <c:SliderRow
+                            Format="0%"
+                            From="0.2"
+                            Header="touchpad.PointerSpeed"
+                            Setting="{x:Bind Vm.Speed}"
+                            Step="0.05"
+                            To="3" />
+                        <c:Toggle Header="touchpad.AccelerationOnFastMovement" Setting="{x:Bind Vm.Acceleration}" />
+                        <c:Toggle Header="touchpad.TapToClick" Setting="{x:Bind Vm.TapToClick}" />
+                        <c:Toggle Header="touchpad.ScrollWithTwoFingers" Setting="{x:Bind Vm.Scroll}" />
+                        <c:SliderRow
+                            Format="0%"
+                            From="0.2"
+                            Header="touchpad.ScrollingSpeed"
+                            Setting="{x:Bind Vm.ScrollSpeed}"
+                            Step="0.05"
+                            To="3" />
+                        <c:Toggle Header="touchpad.ThePageFollowsTheFingers" Setting="{x:Bind Vm.NaturalScroll}" />
+                    </c:Card>
+                </c:Columns>
+                <c:Card
+                    Title="touchpad.Gestures"
+                    Glyph="&#xE8B0;"
+                    Hint="{x:Bind GesturesHint}">
+                    <!--  Aligned with the edges of the cards above.  -->
+                    <c:Columns ColumnSpacing="48" MinColumnWidth="380">
+                        <c:InfoTable NameWidth="200" Rows="{x:Bind Gestures}" />
+                        <c:InfoTable NameWidth="200" Rows="{x:Bind MoreGestures}" />
+                    </c:Columns>
+                </c:Card>
+            </StackPanel>
+        </c:Tab>
+        <c:Tab Title="shortcuts.Title" Glyph="&#xE765;">
+            <c:Card
+                Title="shortcuts.TurnOn"
+                Glyph="&#xE765;"
+                Hint="shortcuts.GamesAndShortcuts, shortcuts.GameBarNote"
+                Switch="{x:Bind Shortcuts.Enabled}">
+                <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=shortcuts.HowTheyWork}" />
+                <StackPanel Spacing="12" Visibility="{x:Bind Shortcuts.Enabled.Value, Mode=OneWay}">
+                    <c:PsButtonConflictsBar IsOn="{x:Bind Shortcuts.Enabled.Value, Mode=OneWay}" />
+                    <c:Columns MinColumnWidth="440">
+                        <StackPanel c:Repeater.Items="{x:Bind FirstRows}" c:Repeater.Template="{StaticResource Shortcut}" Spacing="12" />
+                        <StackPanel c:Repeater.Items="{x:Bind OtherRows}" c:Repeater.Template="{StaticResource Shortcut}" Spacing="12" />
+                    </c:Columns>
+                    <Button Command="{x:Bind Shortcuts.Restore}" Content="{c:T Key=shortcuts.Restore}" />
+                </StackPanel>
+            </c:Card>
+        </c:Tab>
+    </c:Tabs>
+</c:DevicePage>

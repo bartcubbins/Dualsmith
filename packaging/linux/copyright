@@ -1,0 +1,9 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Dualsmith
+
+Files: *
+Copyright: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>
+License: GPL-3.0-only
+ On Debian systems the whole text is in /usr/share/common-licenses/GPL-3.
+ The additional terms and the licences of the components of other authors are
+ in /usr/lib/dualsmith/licenses.

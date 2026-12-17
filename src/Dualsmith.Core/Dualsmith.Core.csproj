@@ -1,0 +1,57 @@
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Platform-independent code shared by the Windows, Linux and Android apps. Platform differences are behind
+       IPlatform. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Dualsmith.Core</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Reflection-based serialisation does not work with Native AOT, so JSON types are listed in AppJson.cs. -->
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dualsmith" />
+    <InternalsVisibleTo Include="Dualsmith.Android" />
+    <InternalsVisibleTo Include="Dualsmith.Tests" />
+    <InternalsVisibleTo Include="Dualsmith.Windows.Tests" />
+    <InternalsVisibleTo Include="Dualsmith.Linux.Tests" />
+    <InternalsVisibleTo Include="Dualsmith.Android.Tests" />
+    <InternalsVisibleTo Include="PadPictures" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Locales\*.json" LogicalName="Locales.%(Filename).json" WithCulture="false" />
+    <EmbeddedResource Include="Pad3D\*.bin" LogicalName="%(Filename)%(Extension)" />
+    <!-- The shaders for the phone app and the OBS overlay. -->
+    <EmbeddedResource Include="Pad3D\Gl\*.vert;Pad3D\Gl\*.frag" LogicalName="%(Filename)%(Extension)" />
+    <!-- The public key for release signatures. -->
+    <EmbeddedResource Include="update-key.pem" LogicalName="update-key.pem" />
+    <EmbeddedResource Include="Overlay\Overlay.html" LogicalName="Overlay.html" WithCulture="false" />
+    <EmbeddedResource Include="Assets\Pad\zones.bin" LogicalName="Zones.bin" />
+  </ItemGroup>
+
+  <!-- Makes the protocol version from Directory.Build.props available in code. -->
+  <Target Name="WriteVersions" BeforeTargets="BeforeCompile;CoreCompile">
+    <PropertyGroup>
+      <VersionsFile>$(IntermediateOutputPath)Versions.g.cs</VersionsFile>
+    </PropertyGroup>
+    <WriteLinesToFile
+      File="$(VersionsFile)"
+      Lines="namespace Dualsmith.Core%3B;internal static class Versions { public const int Protocol = $(ProtocolVersion)%3B }"
+      Overwrite="true"
+      WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(VersionsFile)" />
+      <FileWrites Include="$(VersionsFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

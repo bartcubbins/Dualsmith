@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.GyroVerdict"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:core="using:Dualsmith.Core"
+    IsTabStop="False">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <TextBlock
+            VerticalAlignment="Center"
+            FontFamily="{StaticResource SymbolThemeFontFamily}"
+            FontSize="18"
+            Style="{x:Bind c:Ui.ResultStyle(Vm.Drift), Mode=OneWay}"
+            Text="{x:Bind c:GyroVerdict.Sign(Vm.Drift), Mode=OneWay}" />
+        <TextBlock
+            Grid.Column="1"
+            VerticalAlignment="Center"
+            FontSize="15"
+            FontWeight="SemiBold"
+            Style="{x:Bind c:Ui.ResultStyle(Vm.Drift), Mode=OneWay}"
+            Text="{x:Bind core:Loc.T(Vm.Verdict), Mode=OneWay}"
+            TextWrapping="Wrap" />
+    </Grid>
+</UserControl>

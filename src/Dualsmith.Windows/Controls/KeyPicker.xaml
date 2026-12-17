@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.KeyPicker"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    IsTabStop="False">
+    <Button x:Name="Open" HorizontalAlignment="Stretch">
+        <Button.Flyout>
+            <Flyout x:Name="Question" Opened="OnOpened">
+                <!--  Handles keys before the buttons in the flyout react to Enter or Space.  -->
+                <UserControl
+                    x:Name="Catcher"
+                    IsTabStop="True"
+                    PreviewKeyDown="OnKeyDown"
+                    PreviewKeyUp="OnKeyUp"
+                    UseSystemFocusVisuals="False">
+                    <StackPanel Width="260" Spacing="12">
+                        <Border Padding="16,20" Style="{StaticResource AccentFrameStyle}">
+                            <TextBlock Style="{StaticResource WordsStyle}" Text="{c:T Key=keys.PressAKey}" />
+                        </Border>
+                        <CheckBox x:Name="Win" MinWidth="0" Content="Win +" />
+                        <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=keys.OrTheMouse}" />
+                        <StackPanel x:Name="MouseButtons" Spacing="4" />
+                    </StackPanel>
+                </UserControl>
+            </Flyout>
+        </Button.Flyout>
+        <TextBlock x:Name="Chosen" TextTrimming="CharacterEllipsis" />
+    </Button>
+</UserControl>

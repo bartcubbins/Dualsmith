@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<c:DevicePage
+    x:Class="Dualsmith.Views.CalibrationPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls">
+    <c:Tabs x:Name="Places" Changed="SelectTab">
+        <!--  The most important actions are at the top of each tab, the rest is next to what it affects.  -->
+        <c:Tab Title="calibration.OnTheComputer" Glyph="&#xE977;">
+            <StackPanel Spacing="12">
+                <c:Lead Glyph="&#xE977;" State="{x:Bind Software.Progress, Mode=OneWay}">
+                    <Button
+                        Click="CalibrateSticks"
+                        Content="{c:T Key=calibration.CalibrateTheSticks}"
+                        Style="{StaticResource AccentButtonStyle}" />
+                    <Button
+                        Command="{x:Bind Software.ResetCommand}"
+                        Content="{c:T Key=calibration.Reset}"
+                        Visibility="{x:Bind Software.IsMeasured, Mode=OneWay}" />
+                    <c:Hint Keys="calibration.StoredInAProfileOnThis, calibration.LessIsBetter" />
+                </c:Lead>
+                <InfoBar x:Name="Works" IsClosable="False" IsOpen="True">
+                    <InfoBar.ActionButton>
+                        <Button
+                            HorizontalAlignment="Right"
+                            Click="ChooseWhatGamesSee"
+                            Content="{c:T Key=calibration.ChooseWhatGamesSee}" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
+                <Grid
+                    MinHeight="32"
+                    Margin="0,6,0,-2"
+                    ColumnDefinitions="*,Auto"
+                    ColumnSpacing="12">
+                    <c:WrapRow VerticalAlignment="Center">
+                        <TextBlock Margin="0,0,6,0" Style="{StaticResource BodyStrongTextBlockStyle}" Text="{c:T Key=common.Sticks}" />
+                        <Button Click="MeasureDeadZone" Content="{c:T Key=calibration.FindTheDeadZone}" />
+                        <Button Click="CenterByHand" Content="{c:T Key=calibration.CenterByHand}" />
+                    </c:WrapRow>
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <TextBlock Style="{StaticResource WordsStyle}" Text="{c:T Key=calibration.SameForBothSticks}" />
+                        <ToggleSwitch
+                            MinWidth="0"
+                            Margin="0,-10,-12,-10"
+                            AutomationProperties.Name="{c:T Key=calibration.SameForBothSticks}"
+                            IsOn="{x:Bind Software.SameSticks.Value, Mode=TwoWay}"
+                            OffContent="{x:Null}"
+                            OnContent="{x:Null}" />
+                    </StackPanel>
+                </Grid>
+                <!--  If both sticks share their settings, they are only shown once.  -->
+                <Grid x:Name="Sticks" />
+                <c:WrapRow MinHeight="32" Margin="0,6,0,-2">
+                    <TextBlock Margin="0,0,6,0" Style="{StaticResource BodyStrongTextBlockStyle}" Text="{c:T Key=common.Triggers}" />
+                    <Button Click="CalibrateTriggers" Content="{c:T Key=calibration.CalibrateTheTriggers}" />
+                </c:WrapRow>
+                <c:Columns x:Name="TriggerCards" MinColumnWidth="440" />
+                <c:Card Title="calibration.Backups">
+                    <!--  Aligned with the edges of the cards above.  -->
+                    <c:Columns ColumnSpacing="48" MinColumnWidth="400">
+                        <StackPanel Spacing="12">
+                            <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=calibration.TheseBackupsHold}" />
+                            <TextBlock c:BoundText.Text="{x:Bind Software.BackupMessage, Mode=OneWay}" Style="{StaticResource WordsStyle}" />
+                        </StackPanel>
+                        <c:BackupList x:Name="SoftwareBackups" />
+                    </c:Columns>
+                </c:Card>
+            </StackPanel>
+        </c:Tab>
+        <c:Tab Title="calibration.InTheController" Glyph="&#xE7FC;">
+            <StackPanel Spacing="12">
+                <c:Lead x:Name="HardwareLead" Glyph="&#xE7FC;">
+                    <Button
+                        Click="CalibrateHardware"
+                        Content="{c:T Key=calibration.CalibrateTheSticks}"
+                        IsEnabled="{x:Bind Hardware.CanStart, Mode=OneWay}"
+                        Style="{StaticResource AccentButtonStyle}" />
+                    <Button
+                        Click="CalibrateCenter"
+                        Content="{c:T Key=calibration.CenterOnly}"
+                        IsEnabled="{x:Bind Hardware.CanStart, Mode=OneWay}" />
+                    <Button
+                        Click="CalibrateEdges"
+                        Content="{c:T Key=calibration.EdgesOnly}"
+                        IsEnabled="{x:Bind Hardware.CanStart, Mode=OneWay}" />
+                    <c:Hint Keys="calibration.ForReplacedSticksTheValuesAre" />
+                    <c:Badge />
+                </c:Lead>
+                <InfoBar x:Name="Problem" IsClosable="False" Visibility="Collapsed" />
+                <InfoBar
+                    Title="{c:T Key=calibration.EverythingHereIsAtYourOwn}"
+                    IsClosable="False"
+                    IsOpen="True"
+                    Message="{c:T Key=calibration.CalibrationChangesDataInsideTheController}"
+                    Severity="Warning" />
+                <c:WrapRow MinHeight="32" Margin="0,6,0,-2">
+                    <TextBlock Margin="0,0,6,0" Style="{StaticResource BodyStrongTextBlockStyle}" Text="{c:T Key=common.Sticks}" />
+                    <Button Click="ResetCircle" Content="{c:T Key=common.ResetTheCircle}" />
+                </c:WrapRow>
+                <!--  The stick positions for all games, and the values stored in the controller.  -->
+                <c:Columns MinColumnWidth="440">
+                    <c:Card Title="common.LeftStick">
+                        <c:Columns ColumnSpacing="24" MinColumnWidth="190">
+                            <StackPanel Spacing="4">
+                                <Viewbox MaxWidth="200" MaxHeight="200">
+                                    <c:StickPlot x:Name="LeftPlot" />
+                                </Viewbox>
+                                <TextBlock
+                                    x:Name="LeftPlace"
+                                    HorizontalAlignment="Center"
+                                    HorizontalTextAlignment="Center"
+                                    Style="{StaticResource MonoStyle}" />
+                            </StackPanel>
+                            <c:InfoTable x:Name="LeftStored" VerticalAlignment="Center" NameWidth="90" />
+                        </c:Columns>
+                    </c:Card>
+                    <c:Card Title="common.RightStick">
+                        <c:Columns ColumnSpacing="24" MinColumnWidth="190">
+                            <StackPanel Spacing="4">
+                                <Viewbox MaxWidth="200" MaxHeight="200">
+                                    <c:StickPlot x:Name="RightPlot" />
+                                </Viewbox>
+                                <TextBlock
+                                    x:Name="RightPlace"
+                                    HorizontalAlignment="Center"
+                                    HorizontalTextAlignment="Center"
+                                    Style="{StaticResource MonoStyle}" />
+                            </StackPanel>
+                            <c:InfoTable x:Name="RightStored" VerticalAlignment="Center" NameWidth="90" />
+                        </c:Columns>
+                    </c:Card>
+                </c:Columns>
+                <c:Card Title="calibration.Backups">
+                    <c:Columns ColumnSpacing="48" MinColumnWidth="400">
+                        <StackPanel Spacing="12">
+                            <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=calibration.ABackupIsMadeAutomaticallyBefore}" />
+                            <c:WrapRow>
+                                <Button Command="{x:Bind Hardware.SaveCommand}" Content="{c:T Key=calibration.SavePermanently}" />
+                                <Button Click="RestartPad" Content="{c:T Key=info.RestartTheController}" />
+                            </c:WrapRow>
+                        </StackPanel>
+                        <c:BackupList x:Name="HardwareBackups" />
+                    </c:Columns>
+                </c:Card>
+            </StackPanel>
+        </c:Tab>
+        <c:Tab Title="emulation.Gyroscope" Glyph="&#xE7AD;">
+            <StackPanel Spacing="12">
+                <c:Lead Glyph="&#xE7AD;" State="{x:Bind Gyro.Last, Mode=OneWay}">
+                    <Button
+                        Click="CalibrateGyro"
+                        Content="{c:T Key=gyro.CalibrateIt}"
+                        Style="{StaticResource AccentButtonStyle}" />
+                    <Button
+                        Command="{x:Bind Gyro.Reset}"
+                        Content="{c:T Key=calibration.Reset}"
+                        Visibility="{x:Bind Gyro.IsCalibrated, Mode=OneWay}" />
+                    <c:Hint Keys="gyro.WhatItIsFor" />
+                </c:Lead>
+                <c:Columns x:Name="GyroPictures" MinColumnWidth="440">
+                    <c:Card x:Name="Position" Title="gyro.Position" Glyph="&#xE7FC;">
+                        <c:Pad3DView x:Name="GyroPad" Height="300" />
+                        <Button HorizontalAlignment="Center" Click="OnResetView" Content="{c:T Key=tester.ResetTheView}" />
+                    </c:Card>
+                    <c:Card Title="gyro.Aim" Glyph="&#xE8B0;" Hint="gyro.AboutTheAim">
+                        <c:AimField x:Name="Aim" />
+                        <c:WrapRow Gap="20">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Ellipse
+                                    Width="10"
+                                    Height="10"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource PlotAccent}" />
+                                <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=gyro.WithCorrection}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Ellipse
+                                    Width="10"
+                                    Height="10"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource PlotMuted}" />
+                                <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=gyro.WithoutCorrection}" />
+                            </StackPanel>
+                        </c:WrapRow>
+                    </c:Card>
+                </c:Columns>
+                <c:Columns MinColumnWidth="440">
+                    <c:Card Title="gyro.DriftInAMinute" Glyph="&#xE9D9;" Hint="gyro.MeasuredWhileItLies, gyro.AutomaticNote">
+                        <c:GyroVerdict Vm="{x:Bind Gyro}" />
+                        <c:Columns MinColumnWidth="170">
+                            <c:StatTile Caption="gyro.WithoutCorrection" Value="{x:Bind Gyro.DriftBefore, Mode=OneWay}" />
+                            <c:StatTile Caption="gyro.WithCorrection" Value="{x:Bind Gyro.DriftAfter, Mode=OneWay}" />
+                        </c:Columns>
+                        <c:Toggle Header="gyro.Automatic" Setting="{x:Bind Gyro.Automatic}" />
+                    </c:Card>
+                    <c:Card Title="gyro.SpeedNow" Glyph="&#xE9D2;">
+                        <c:AxisLegend Values="{x:Bind Gyro.Speed, Mode=OneWay}" />
+                        <c:LineGraph x:Name="Turning" Range="5" />
+                        <c:InfoTable x:Name="Correction" NameWidth="130" />
+                    </c:Card>
+                </c:Columns>
+            </StackPanel>
+        </c:Tab>
+    </c:Tabs>
+</c:DevicePage>

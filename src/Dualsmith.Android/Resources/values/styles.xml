@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="icon_background">#ECEEF2</color>
+  <style name="AppTheme" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+    <item name="popupMenuStyle">@style/Menu</item>
+    <!-- Material text styles with the app font. -->
+    <item name="textAppearanceBodyLarge">@style/Text.BodyLarge</item>
+    <item name="textAppearanceBodyLargeEmphasized">@style/Text.BodyLargeEmphasized</item>
+    <item name="textAppearanceBodyMedium">@style/Text.BodyMedium</item>
+    <item name="textAppearanceBodyMediumEmphasized">@style/Text.BodyMediumEmphasized</item>
+    <item name="textAppearanceBodySmall">@style/Text.BodySmall</item>
+    <item name="textAppearanceBodySmallEmphasized">@style/Text.BodySmallEmphasized</item>
+    <item name="textAppearanceLabelMedium">@style/Text.LabelMedium</item>
+    <item name="textAppearanceLabelMediumEmphasized">@style/Text.LabelMediumEmphasized</item>
+    <item name="textAppearanceLabelSmall">@style/Text.LabelSmall</item>
+    <item name="textAppearanceLabelSmallEmphasized">@style/Text.LabelSmallEmphasized</item>
+    <item name="textAppearanceTitleLarge">@style/Text.TitleLarge</item>
+    <item name="textAppearanceTitleLargeEmphasized">@style/Text.TitleLargeEmphasized</item>
+    <item name="textAppearanceHeadlineSmall">@style/Text.HeadlineSmall</item>
+    <item name="textAppearanceHeadlineSmallEmphasized">@style/Text.HeadlineSmallEmphasized</item>
+    <item name="textAppearanceHeadlineMedium">@style/Text.HeadlineMedium</item>
+    <item name="textAppearanceHeadlineMediumEmphasized">@style/Text.HeadlineMediumEmphasized</item>
+    <item name="textAppearanceHeadlineLarge">@style/Text.HeadlineLarge</item>
+    <item name="textAppearanceHeadlineLargeEmphasized">@style/Text.HeadlineLargeEmphasized</item>
+    <item name="textAppearanceDisplaySmall">@style/Text.DisplaySmall</item>
+    <item name="textAppearanceDisplaySmallEmphasized">@style/Text.DisplaySmallEmphasized</item>
+    <item name="textAppearanceDisplayMedium">@style/Text.DisplayMedium</item>
+    <item name="textAppearanceDisplayMediumEmphasized">@style/Text.DisplayMediumEmphasized</item>
+    <item name="textAppearanceDisplayLarge">@style/Text.DisplayLarge</item>
+    <item name="textAppearanceDisplayLargeEmphasized">@style/Text.DisplayLargeEmphasized</item>
+    <item name="textAppearanceLabelLarge">@style/Text.LabelLarge</item>
+    <item name="textAppearanceLabelLargeEmphasized">@style/Text.LabelLargeEmphasized</item>
+    <item name="textAppearanceTitleMedium">@style/Text.TitleMedium</item>
+    <item name="textAppearanceTitleMediumEmphasized">@style/Text.TitleMediumEmphasized</item>
+    <item name="textAppearanceTitleSmall">@style/Text.TitleSmall</item>
+    <item name="textAppearanceTitleSmallEmphasized">@style/Text.TitleSmallEmphasized</item>
+  </style>
+  <!-- The same corner radius as the rows of the pages. -->
+  <style name="Menu" parent="Widget.Material3.PopupMenu">
+    <item name="android:popupBackground">@drawable/menu</item>
+  </style>
+  <!-- Smaller than the default, because five long words must fit side by side on narrow phones. -->
+  <style name="TabText" parent="Text.LabelMedium">
+    <item name="android:textSize">11sp</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <!-- Small labels use the regular weight, so that the tab titles fit. The default letter spacing of Material is meant
+       for Roboto. -->
+  <style name="Text.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+    <item name="fontFamily">@font/geist</item>
+    <item name="android:fontFamily">@font/geist</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.BodyLargeEmphasized" parent="TextAppearance.Material3.BodyLarge.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+    <item name="fontFamily">@font/geist</item>
+    <item name="android:fontFamily">@font/geist</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.BodyMediumEmphasized" parent="TextAppearance.Material3.BodyMedium.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.BodySmall" parent="TextAppearance.Material3.BodySmall">
+    <item name="fontFamily">@font/geist</item>
+    <item name="android:fontFamily">@font/geist</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.BodySmallEmphasized" parent="TextAppearance.Material3.BodySmall.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+    <item name="fontFamily">@font/geist</item>
+    <item name="android:fontFamily">@font/geist</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.LabelMediumEmphasized" parent="TextAppearance.Material3.LabelMedium.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+    <item name="fontFamily">@font/geist</item>
+    <item name="android:fontFamily">@font/geist</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.LabelSmallEmphasized" parent="TextAppearance.Material3.LabelSmall.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+    <item name="fontFamily">@font/geist</item>
+    <item name="android:fontFamily">@font/geist</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.TitleLargeEmphasized" parent="TextAppearance.Material3.TitleLarge.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+    <item name="fontFamily">@font/geist</item>
+    <item name="android:fontFamily">@font/geist</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.HeadlineSmallEmphasized" parent="TextAppearance.Material3.HeadlineSmall.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+    <item name="fontFamily">@font/geist</item>
+    <item name="android:fontFamily">@font/geist</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.HeadlineMediumEmphasized" parent="TextAppearance.Material3.HeadlineMedium.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+    <item name="fontFamily">@font/geist</item>
+    <item name="android:fontFamily">@font/geist</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.HeadlineLargeEmphasized" parent="TextAppearance.Material3.HeadlineLarge.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+    <item name="fontFamily">@font/geist</item>
+    <item name="android:fontFamily">@font/geist</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.DisplaySmallEmphasized" parent="TextAppearance.Material3.DisplaySmall.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+    <item name="fontFamily">@font/geist</item>
+    <item name="android:fontFamily">@font/geist</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.DisplayMediumEmphasized" parent="TextAppearance.Material3.DisplayMedium.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+    <item name="fontFamily">@font/geist</item>
+    <item name="android:fontFamily">@font/geist</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.DisplayLargeEmphasized" parent="TextAppearance.Material3.DisplayLarge.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.LabelLargeEmphasized" parent="TextAppearance.Material3.LabelLarge.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.TitleMediumEmphasized" parent="TextAppearance.Material3.TitleMedium.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+  <style name="Text.TitleSmallEmphasized" parent="TextAppearance.Material3.TitleSmall.Emphasized">
+    <item name="fontFamily">@font/geist_semibold</item>
+    <item name="android:fontFamily">@font/geist_semibold</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+</resources>

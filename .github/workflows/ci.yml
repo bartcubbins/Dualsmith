@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-only
+
+# Runs the tests for every push and pull request. Release commits are tested by release.yml.
+name: Tests
+
+on:
+  push:
+    branches: [main, master]
+    # Release commits change only these files.
+    paths-ignore: [Directory.Build.props, changelog/**]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Cancels the tests of older pushes.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Core, Linux and Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - name: The library for the sound
+        run: sudo apt-get update && sudo apt-get install -y libopus0
+      # Run all tests even if one platform fails.
+      - name: Core
+        run: dotnet test tests/Dualsmith.Tests/Dualsmith.Tests.csproj --nologo
+      - name: Linux
+        if: success() || failure()
+        run: dotnet test tests/Dualsmith.Linux.Tests/Dualsmith.Linux.Tests.csproj --nologo
+      - name: Android
+        if: success() || failure()
+        run: dotnet test tests/Dualsmith.Android.Tests/Dualsmith.Android.Tests.csproj --nologo
+
+  windows:
+    name: Windows
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - name: Windows
+        run: dotnet test tests/Dualsmith.Windows.Tests/Dualsmith.Windows.Tests.csproj -p:Platform=x64 --nologo

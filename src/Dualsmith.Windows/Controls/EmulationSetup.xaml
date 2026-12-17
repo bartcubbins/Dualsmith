@@ -1,0 +1,95 @@
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.EmulationSetup"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:core="using:Dualsmith.Core"
+    xmlns:vm="using:Dualsmith.ViewModels"
+    IsTabStop="False">
+    <UserControl.Resources>
+        <!--  The state of the driver, or a button to install it.  -->
+        <DataTemplate x:Key="DriverState" x:DataType="vm:DriverRow">
+            <Grid>
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    Visibility="{x:Bind IsInstalled}">
+                    <FontIcon
+                        FontSize="14"
+                        Glyph="&#xE73E;"
+                        Style="{StaticResource AccentIconStyle}" />
+                    <TextBlock Style="{StaticResource NoteStyle}" Text="{x:Bind Name}" />
+                </StackPanel>
+                <HyperlinkButton
+                    Margin="-4,0"
+                    Padding="4,2,4,3"
+                    Click="ShowDrivers"
+                    Content="{x:Bind InstallText}"
+                    Visibility="{x:Bind c:VisibleIf.Not(IsInstalled)}" />
+            </Grid>
+        </DataTemplate>
+        <!--  A card for each driver: its purpose and a button to install or remove it.  -->
+        <DataTemplate x:Key="DriverDetails" x:DataType="vm:DriverRow">
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="8">
+                    <!--  The same height as the badge, so that the text of both cards is aligned.  -->
+                    <StackPanel
+                        MinHeight="22"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind Name}" />
+                        <c:Badge Visibility="{x:Bind IsExperimental}" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource NoteStyle}" Text="{x:Bind core:Loc.T(Purpose)}" />
+                    <c:DriverInstallPanel Done="OnDriverInstalled" Driver="{x:Bind}" />
+                    <TextBlock c:BoundText.Text="{x:Bind Note}" Style="{StaticResource NoteStyle}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+    <StackPanel Spacing="12">
+        <InfoBar c:BoundText.Message="{x:Bind Vm.Problem, Mode=OneWay}" IsClosable="False" Severity="Warning" />
+        <c:Toggle
+            Glyph="&#xED1A;"
+            Header="emulation.HideTheRealDualSenseFromGames"
+            Hint="emulation.UseItWithHidHide"
+            Setting="{x:Bind Vm.HideRealController, Mode=OneWay}"
+            Visibility="{x:Bind Drivers.CanHide}" />
+        <TextBlock c:BoundText.Text="{x:Bind Drivers.HidingNote}" Style="{StaticResource NoteStyle}" />
+        <TextBlock c:BoundText.Text="{x:Bind Drivers.StoreNote}" Style="{StaticResource NoteStyle}" />
+        <!--  The state of the drivers in one line. The actions are collapsed below it.  -->
+        <StackPanel Spacing="12" Visibility="{x:Bind Drivers.CanManage}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <c:WrapRow
+                    x:Name="DriverLine"
+                    VerticalAlignment="Center"
+                    Gap="20">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon
+                            FontSize="16"
+                            Glyph="&#xE950;"
+                            Style="{StaticResource AccentIconStyle}" />
+                        <TextBlock Style="{StaticResource WordsStyle}" Text="{c:T Key=emulation.Drivers}" />
+                    </StackPanel>
+                </c:WrapRow>
+                <ToggleButton
+                    x:Name="Manage"
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Click="SwitchDrivers"
+                    Content="{c:T Key=emulation.ManageDrivers}" />
+            </Grid>
+            <c:Columns
+                x:Name="DriverCards"
+                Margin="0,4,0,0"
+                c:Repeater.Items="{x:Bind Drivers.All}"
+                c:Repeater.Template="{StaticResource DriverDetails}"
+                MinColumnWidth="260" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

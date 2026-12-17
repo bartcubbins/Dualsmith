@@ -1,0 +1,27 @@
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<!--  Compiles and embeds the shaders of the 3D model. Compiling at startup would take most of a second.  -->
+<Project>
+  <PropertyGroup>
+    <ShaderSource>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\src\Dualsmith.Windows\Controls\Pad3D\Pad.hlsl'))</ShaderSource>
+    <ShaderScript>$(MSBuildThisFileDirectory)build.ps1</ShaderScript>
+  </PropertyGroup>
+
+  <Target Name="FindShaders">
+    <PropertyGroup>
+      <ShaderFolder>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)shaders'))</ShaderFolder>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="BuildShaders" DependsOnTargets="FindShaders" Condition="'$(DesignTimeBuild)' != 'true'" Inputs="$(ShaderSource);$(ShaderScript)" Outputs="$(ShaderFolder)\PS.cso">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(ShaderScript)&quot; -Source &quot;$(ShaderSource)&quot; -Output &quot;$(ShaderFolder)&quot;" />
+  </Target>
+
+  <Target Name="EmbedShaders" DependsOnTargets="BuildShaders" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <CompiledShader Include="$(ShaderFolder)\*.cso" />
+      <EmbeddedResource Include="@(CompiledShader)" LogicalName="%(Filename)%(Extension)" />
+      <FileWrites Include="@(CompiledShader)" />
+    </ItemGroup>
+  </Target>
+</Project>

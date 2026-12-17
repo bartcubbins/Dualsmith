@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<v:StepDialog
+    x:Class="Dualsmith.Views.TriggerDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:v="using:Dualsmith.Views"
+    Steps="calibration.LetGo, calibration.Press, calibration.Result">
+    <c:SideBySide x:Name="Pair" LeftName="L2" RightName="R2">
+        <c:SideBySide.Left>
+            <c:PressColumn x:Name="Left" />
+        </c:SideBySide.Left>
+        <c:SideBySide.Right>
+            <c:PressColumn x:Name="Right" />
+        </c:SideBySide.Right>
+    </c:SideBySide>
+</v:StepDialog>

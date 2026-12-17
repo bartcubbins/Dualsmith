@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Views.PhonePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:v="using:Dualsmith.Views"
+    xmlns:vm="using:Dualsmith.ViewModels">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Phone" x:DataType="vm:KnownPhone">
+            <c:Row Header="{x:Bind Name}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Style="{StaticResource NoteStyle}"
+                        Text="{x:Bind v:PhonePage.GetState(IsConnected)}" />
+                    <Button Click="Forget" Content="{c:T Key=remote.Forget}" />
+                </StackPanel>
+            </c:Row>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer HorizontalScrollMode="Disabled">
+        <Grid Padding="24,8,24,24">
+            <c:Columns MaxWidth="1400" MinColumnWidth="440">
+                <StackPanel Spacing="12">
+                    <c:Card
+                        Title="remote.ControlFromAPhone"
+                        Glyph="&#xE8EA;"
+                        Hint="remote.HowItIsProtected, remote.AboutThePort"
+                        IsExperimental="True">
+                        <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=remote.WhatItDoes}" />
+                        <c:Toggle Header="remote.AllowControlFromAPhone" Setting="{x:Bind Vm.IsOn}" />
+                        <c:PortRow Setting="{x:Bind Vm.Port}" Visibility="{x:Bind Vm.IsOn.Value, Mode=OneWay}" />
+                        <InfoBar c:BoundText.Message="{x:Bind Vm.Problem, Mode=OneWay}" IsClosable="False" Severity="Warning" />
+                    </c:Card>
+                    <c:Card
+                        Title="remote.ConnectAPhone"
+                        Glyph="&#xE710;"
+                        Visibility="{x:Bind Vm.IsOn.Value, Mode=OneWay}">
+                        <Button
+                            Command="{x:Bind Vm.ConnectPhone}"
+                            Content="{c:T Key=remote.ConnectAPhone}"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Visibility="{x:Bind c:VisibleIf.Empty(Vm.Code), Mode=OneWay}" />
+                        <Grid
+                            ColumnDefinitions="Auto,*"
+                            ColumnSpacing="24"
+                            Visibility="{x:Bind c:VisibleIf.Filled(Vm.Code), Mode=OneWay}">
+                            <c:QrPicture
+                                Width="270"
+                                Height="270"
+                                SpokenName="{c:T Key=remote.QrCode}"
+                                Text="{x:Bind Vm.Qr, Mode=OneWay}" />
+                            <StackPanel Grid.Column="1" Spacing="12">
+                                <TextBlock Style="{StaticResource WordsStyle}" Text="{c:T Key=remote.ScanThisCode}" />
+                                <TextBlock
+                                    FontFamily="{StaticResource MonoFont}"
+                                    FontSize="32"
+                                    FontWeight="SemiBold"
+                                    IsTextSelectionEnabled="True"
+                                    Text="{x:Bind Vm.Code, Mode=OneWay}" />
+                                <TextBlock c:BoundText.Text="{x:Bind Vm.Address, Mode=OneWay}" Style="{StaticResource NoteStyle}" />
+                                <Button Command="{x:Bind Vm.Cancel}" Content="{c:T Key=calibration.Cancel}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=remote.SameNetwork}" />
+                    </c:Card>
+                </StackPanel>
+                <!--  Shown until the first phone is paired, even if the feature is off.  -->
+                <StackPanel Spacing="12">
+                    <c:Card
+                        Title="remote.HowToConnect"
+                        Glyph="&#xE9D5;"
+                        Visibility="{x:Bind v:PhonePage.HasNoPhones(Vm.Phones), Mode=OneWay}">
+                        <TextBlock Style="{StaticResource WordsStyle}" Text="{c:T Key=remote.Step1}" />
+                        <Button Content="{c:T Key=remote.DownloadToThePhone}">
+                            <Button.Flyout>
+                                <Flyout Placement="Right">
+                                    <StackPanel Width="248" Spacing="12">
+                                        <c:QrPicture
+                                            Width="248"
+                                            Height="248"
+                                            SpokenName="{c:T Key=remote.DownloadToThePhone}"
+                                            Text="{x:Bind v:PhonePage.App}" />
+                                        <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=remote.HowToDownload}" />
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <TextBlock Style="{StaticResource WordsStyle}" Text="{c:T Key=remote.Step2}" />
+                        <TextBlock Style="{StaticResource WordsStyle}" Text="{c:T Key=remote.Step3}" />
+                    </c:Card>
+                    <c:Card
+                        Title="remote.Phones"
+                        Glyph="&#xE716;"
+                        Visibility="{x:Bind v:PhonePage.HasPhones(Vm.Phones), Mode=OneWay}">
+                        <StackPanel
+                            c:Repeater.Items="{x:Bind Vm.Phones, Mode=OneWay}"
+                            c:Repeater.Template="{StaticResource Phone}"
+                            Spacing="4" />
+                    </c:Card>
+                </StackPanel>
+            </c:Columns>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.Fold"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+    <Expander
+        x:Name="Section"
+        HorizontalAlignment="Stretch"
+        HorizontalContentAlignment="Stretch"
+        Collapsed="Closed"
+        Expanding="Opens">
+        <Expander.Header>
+            <Grid
+                Padding="0,14"
+                ColumnDefinitions="Auto,*"
+                ColumnSpacing="14">
+                <FontIcon
+                    x:Name="Sign"
+                    FontSize="18"
+                    Style="{StaticResource AccentIconStyle}" />
+                <TextBlock
+                    x:Name="Heading"
+                    Grid.Column="1"
+                    Style="{StaticResource WordsStyle}" />
+            </Grid>
+        </Expander.Header>
+        <StackPanel x:Name="Inner" Spacing="12" />
+    </Expander>
+</UserControl>

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Tray.PopupCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:local="using:Dualsmith.Tray"
+    xmlns:vm="using:Dualsmith.ViewModels"
+    IsTabStop="False">
+    <Grid>
+        <!--  Covers the whole popup like on the home page and fades towards the bottom.  -->
+        <c:PageLight x:Name="Light" WavesHeight="180" />
+        <StackPanel>
+            <!--  The selected controller with its glow, and the others behind it.  -->
+            <Grid Height="180">
+                <ContentPresenter Content="{x:Bind Others.Pictures}" />
+                <c:Pad3DView
+                    x:Name="Pad"
+                    Margin="-8"
+                    Distance="1.36"
+                    HasEntrance="True"
+                    ReturnsAfter="3"
+                    WavesStrength="1" />
+                <ContentPresenter Content="{x:Bind Others.Targets}" />
+                <Button
+                    x:Name="Previous"
+                    Margin="8,0,0,0"
+                    HorizontalAlignment="Left"
+                    AutomationProperties.Name="{c:T Key=tray.PreviousController}"
+                    Click="ToPrevious"
+                    Style="{StaticResource RoundButtonStyle}"
+                    ToolTipService.ToolTip="{c:T Key=tray.PreviousController}"
+                    Visibility="{x:Bind Vm.HasOthers, Mode=OneWay}">
+                    <FontIcon FontSize="14" Glyph="&#xE76B;" />
+                </Button>
+                <Button
+                    x:Name="Next"
+                    Margin="0,0,8,0"
+                    HorizontalAlignment="Right"
+                    AutomationProperties.Name="{c:T Key=tray.NextController}"
+                    Click="ToNext"
+                    Style="{StaticResource RoundButtonStyle}"
+                    ToolTipService.ToolTip="{c:T Key=tray.NextController}"
+                    Visibility="{x:Bind Vm.HasOthers, Mode=OneWay}">
+                    <FontIcon FontSize="14" Glyph="&#xE76C;" />
+                </Button>
+            </Grid>
+            <StackPanel Margin="16,4,16,16" Spacing="12">
+                <StackPanel Spacing="8">
+                    <Grid
+                        MinHeight="44"
+                        ColumnDefinitions="*,Auto"
+                        ColumnSpacing="8">
+                        <StackPanel VerticalAlignment="Center" Spacing="4">
+                            <TextBlock
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind Vm.Name, Mode=OneWay}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap" />
+                            <!--  Icon only, because the text for charging would not fit in every language.  -->
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon FontSize="14" Glyph="{x:Bind Vm.ConnectionGlyph}" ToolTipService.ToolTip="{x:Bind Vm.ConnectionName}" />
+                                <c:LinkBars Quality="{x:Bind Vm.Link, Mode=OneWay}" />
+                                <TextBlock
+                                    Style="{StaticResource NoteStyle}"
+                                    Text="{x:Bind Vm.ConnectionName}"
+                                    Visibility="{x:Bind c:VisibleIf.Not(Vm.HasBattery), Mode=OneWay}" />
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Spacing="8"
+                                    ToolTipService.ToolTip="{c:T Key=app.ConnectedByCableAndBluetooth}"
+                                    Visibility="{x:Bind Vm.AlsoBluetooth, Mode=OneWay}">
+                                    <TextBlock Style="{StaticResource NoteStyle}" Text="+" />
+                                    <FontIcon FontSize="14" Glyph="&#xE702;" />
+                                </StackPanel>
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Spacing="8"
+                                    Visibility="{x:Bind Vm.HasBattery, Mode=OneWay}">
+                                    <c:ChargeSign Look="{x:Bind Vm.BatteryLook, Mode=OneWay}" Size="18" />
+                                    <TextBlock VerticalAlignment="Center" Text="{x:Bind Vm.Battery, Mode=OneWay}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                        <!--
+                            Icons only, so that the popup has the same height for every controller and the arrows stay
+                            under the mouse.
+                        -->
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Top"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                            <Button
+                                AutomationProperties.Name="{c:T Key=app.TheSelectedControllerBlinks}"
+                                Click="{x:Bind Vm.Find}"
+                                Style="{StaticResource RoundButtonStyle}"
+                                ToolTipService.ToolTip="{c:T Key=app.TheSelectedControllerBlinks}"
+                                Visibility="{x:Bind Vm.HasOthers, Mode=OneWay}">
+                                <FontIcon FontSize="14" Glyph="&#xE706;" />
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{c:T Key=tray.TurnOffTheController}"
+                                Click="{x:Bind Vm.TurnOff}"
+                                Style="{StaticResource RoundButtonStyle}"
+                                ToolTipService.ToolTip="{c:T Key=tray.TurnOffTheController}"
+                                Visibility="{x:Bind Vm.IsBluetooth}">
+                                <FontIcon FontSize="14" Glyph="&#xE7E8;" />
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{c:T Key=common.DisconnectBluetooth}"
+                                Click="{x:Bind Vm.DisconnectSpare}"
+                                Style="{StaticResource RoundButtonStyle}"
+                                ToolTipService.ToolTip="{c:T Key=common.DisconnectBluetooth}"
+                                Visibility="{x:Bind Vm.AlsoBluetooth, Mode=OneWay}">
+                                <FontIcon FontSize="14" Glyph="&#xE702;" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <ProgressBar
+                        Maximum="100"
+                        Visibility="{x:Bind Vm.HasBattery, Mode=OneWay}"
+                        Value="{x:Bind Vm.BatteryPercent, Mode=OneWay}" />
+                </StackPanel>
+                <StackPanel Spacing="6" Visibility="{x:Bind Vm.ShowsProfiles}">
+                    <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=games.Profile}" />
+                    <c:Choice
+                        IsEnabled="{x:Bind Vm.Profiles.HasGames}"
+                        Items="{x:Bind Vm.Profiles.Choices}"
+                        Setting="{x:Bind Vm.Profiles.Active}"
+                        SpokenName="{c:T Key=games.Profile}" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                    <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=tray.GamesSee}" />
+                    <ContentPresenter Content="{x:Bind Picker}" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                    <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=tray.Light}" />
+                    <c:Choice
+                        Items="{x:Bind vm:LightingViewModel.Modes}"
+                        Setting="{x:Bind Vm.Lighting.Mode}"
+                        SpokenName="{c:T Key=tray.Light}" />
+                </StackPanel>
+                <!--  Stays visible, so that the layout does not jump while the list is used.  -->
+                <c:SliderRow
+                    Format="0%"
+                    Header="common.Brightness"
+                    IsHitTestVisible="{x:Bind Vm.Lighting.UsesBrightness, Mode=OneWay}"
+                    Opacity="{x:Bind local:PopupCard.Strength(Vm.Lighting.UsesBrightness), Mode=OneWay}"
+                    Setting="{x:Bind Vm.Lighting.Brightness}" />
+                <c:Toggle Header="common.TouchpadAsAMouse" Setting="{x:Bind Vm.Trackpad.Enabled}" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

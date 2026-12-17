@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-only
+
+# Excludes generated code (XAML, Uno, JSON, Win32).
+apiRules:
+  - exclude:
+      uidRegex: _XamlTypeInfo|_BindingsScopeConnector|^Dualsmith\.Droid\.(Resource|_Microsoft)
+  - exclude:
+      uidRegex: _Bindings(\.|$)|^Dualsmith\.(MetadataBuilder_|BindableMetadataProvider|WindowExtensions)
+  # Excludes private and compiler-generated members.
+  - exclude:
+      uidRegex: \._|[<!]
+  - exclude:
+      uidRegex: ^Dualsmith\.(Program|App\.GetXaml)
+  - exclude:
+      uidRegex: \.(InitializeComponent|Connect|GetBindingConnector|GetXamlType|GetXmlnsDefinitions|UnloadObject|DisconnectUnloadedObject)(\(|$)
+  - exclude:
+      hasAttribute:
+        uid: System.CodeDom.Compiler.GeneratedCodeAttribute
+  - include:
+      uidRegex: ^Dualsmith($|\.)
+  - exclude:
+      uidRegex: .*
+
+attributeRules:
+  - exclude:
+      uidRegex: ^(WinRT|System\.Runtime\.CompilerServices|System\.Diagnostics)\.

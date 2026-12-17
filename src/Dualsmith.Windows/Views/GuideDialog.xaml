@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Views.GuideDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    HorizontalAlignment="Center"
+    VerticalAlignment="Center"
+    IsTabStop="False">
+    <Border Style="{StaticResource GuideDialogStyle}">
+        <Grid RowDefinitions="Auto,Auto">
+            <Border x:Name="Place" Style="{StaticResource GuideDialogTopStyle}" />
+            <Border Grid.Row="1" Style="{StaticResource GuideFootStyle}">
+                <Grid x:Name="Buttons" ColumnSpacing="8">
+                    <Button x:Name="Main" HorizontalAlignment="Stretch" Click="Continue" />
+                    <Button x:Name="Second" HorizontalAlignment="Stretch" Click="DoOther" />
+                    <Button x:Name="Leave" HorizontalAlignment="Stretch" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

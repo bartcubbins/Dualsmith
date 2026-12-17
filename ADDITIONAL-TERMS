@@ -1,0 +1,33 @@
+                     ADDITIONAL TERMS OF DUALSMITH
+
+ Copyright (C) 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>
+
+  Dualsmith is free software under the GNU General Public License,
+version 3 only <https://www.gnu.org/licenses/gpl-3.0.html>.  It comes
+without any warranty.  The terms below are added to the licence under
+its section 7.  They apply to every file with the copyright line above
+and to the app made from them.
+
+  1. The name.
+
+  No rights are granted to use the name "Dualsmith" or the icon of the
+app for a modified version.  A modified version must be marked as
+different from the original: give it another name and another icon.  You
+may say that it is based on Dualsmith.
+
+  2. Microsoft components.
+
+  If you modify this Program, or any covered work, by linking or
+combining it with the Windows App SDK, WinUI or other components of
+Microsoft that these or .NET need on Windows (or modified versions of
+them), the licensors of this Program grant you additional permission to
+convey the resulting work.  Corresponding Source for a non-source form
+of such a combination does not have to include the source code of those
+components.
+
+  3. Other authors.
+
+  The 3D model of the controller and the pictures made from it are
+licensed under CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>.
+Components of other authors keep their own licences: see the folder
+licenses/third-party.

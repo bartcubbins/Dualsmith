@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.SideBySide"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    VerticalAlignment="Center"
+    IsTabStop="False">
+    <c:Columns MinColumnWidth="200">
+        <!--  Needs a background to be clickable everywhere.  -->
+        <StackPanel
+            x:Name="LeftColumn"
+            Background="Transparent"
+            Spacing="12"
+            Tapped="TapLeft">
+            <TextBlock x:Name="LeftTitle" HorizontalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" />
+            <Viewbox x:Name="LeftBox" />
+            <TextBlock
+                x:Name="LeftState"
+                MinHeight="36"
+                x:FieldModifier="public"
+                HorizontalAlignment="Center"
+                HorizontalTextAlignment="Center"
+                Style="{StaticResource NoteStyle}" />
+            <ContentPresenter x:Name="LeftMore" HorizontalContentAlignment="Stretch" />
+        </StackPanel>
+        <StackPanel
+            x:Name="RightColumn"
+            Background="Transparent"
+            Spacing="12"
+            Tapped="TapRight">
+            <TextBlock x:Name="RightTitle" HorizontalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" />
+            <Viewbox x:Name="RightBox" />
+            <TextBlock
+                x:Name="RightState"
+                MinHeight="36"
+                x:FieldModifier="public"
+                HorizontalAlignment="Center"
+                HorizontalTextAlignment="Center"
+                Style="{StaticResource NoteStyle}" />
+            <ContentPresenter x:Name="RightMore" HorizontalContentAlignment="Stretch" />
+        </StackPanel>
+    </c:Columns>
+</UserControl>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.Lead"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    IsTabStop="False">
+    <Border Style="{StaticResource CardStyle}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+            <Border
+                Width="48"
+                Height="48"
+                VerticalAlignment="Top"
+                CornerRadius="8"
+                Style="{StaticResource IconTileStyle}">
+                <FontIcon
+                    x:Name="Sign"
+                    FontSize="22"
+                    Style="{StaticResource AccentIconStyle}" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="12">
+                <TextBlock x:Name="Words" Style="{StaticResource WordsStyle}" />
+                <c:WrapRow x:Name="Actions" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

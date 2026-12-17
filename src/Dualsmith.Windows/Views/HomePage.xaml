@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<c:DevicePage
+    x:Class="Dualsmith.Views.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:v="using:Dualsmith.Views"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:core="using:Dualsmith.Core">
+    <Grid RowDefinitions="*,Auto,Auto,Auto">
+        <Grid MinHeight="340">
+            <ContentPresenter Content="{x:Bind Others.Pictures}" />
+            <!--  Leaves room for the name and the battery.  -->
+            <c:Pad3DView
+                x:Name="Pad"
+                Distance="1.24"
+                HasEntrance="True"
+                LightsTheWindow="True"
+                ReturnsAfter="3"
+                WavesStrength="1"
+                ZoneClicked="OpenZone" />
+            <ContentPresenter Content="{x:Bind Others.Targets}" />
+            <TextBlock
+                Margin="0,0,0,10"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                IsHitTestVisible="False"
+                Style="{StaticResource NoteStyle}"
+                Text="{c:T Key=home.ClickAPartOfTheController}"
+                Visibility="{x:Bind Vm.NeedsHint}" />
+            <!--  Caption of an Easter egg.  -->
+            <TextBlock
+                Margin="24,0,24,34"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                IsHitTestVisible="False"
+                Opacity="{x:Bind Vm.MottoOpacity, Mode=OneWay}"
+                Style="{StaticResource SubtitleTextBlockStyle}"
+                Text="{x:Bind core:Loc.T(Vm.Motto), Mode=OneWay}">
+                <TextBlock.OpacityTransition>
+                    <ScalarTransition Duration="0:0:0.5" />
+                </TextBlock.OpacityTransition>
+            </TextBlock>
+            <StackPanel
+                x:Name="About"
+                Margin="24,18,0,0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock
+                        Style="{StaticResource SubtitleTextBlockStyle}"
+                        Text="{x:Bind GetName(Vm.Name), Mode=OneWay}"
+                        TextWrapping="Wrap" />
+                    <Button
+                        AutomationProperties.Name="{c:T Key=tray.TurnOffTheController}"
+                        Click="TurnOff"
+                        Style="{StaticResource RoundButtonStyle}"
+                        ToolTipService.ToolTip="{c:T Key=tray.TurnOffTheController}"
+                        Visibility="{x:Bind Context.Device.IsBluetooth}">
+                        <FontIcon FontSize="14" Glyph="&#xE7E8;" />
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon FontSize="14" Glyph="{x:Bind ConnectionGlyph}" />
+                    <TextBlock Style="{StaticResource NoteStyle}" Text="{x:Bind ConnectionName}" />
+                    <c:LinkBars Quality="{x:Bind Vm.Link, Mode=OneWay}" />
+                    <StackPanel
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        ToolTipService.ToolTip="{c:T Key=app.ConnectedByCableAndBluetooth}"
+                        Visibility="{x:Bind Vm.AlsoBluetooth, Mode=OneWay}">
+                        <TextBlock Style="{StaticResource NoteStyle}" Text="+" />
+                        <FontIcon FontSize="14" Glyph="&#xE702;" />
+                        <TextBlock Style="{StaticResource NoteStyle}" Text="Bluetooth" />
+                    </StackPanel>
+                    <StackPanel
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        Visibility="{x:Bind Vm.HasBattery, Mode=OneWay}">
+                        <TextBlock Style="{StaticResource NoteStyle}" Text="·" />
+                        <c:ChargeSign Look="{x:Bind Vm.BatteryLook, Mode=OneWay}" Size="18" />
+                        <TextBlock c:BoundText.Text="{x:Bind Vm.Battery, Mode=OneWay}" Style="{StaticResource WordsStyle}" />
+                    </StackPanel>
+                </StackPanel>
+                <ProgressBar
+                    Width="165"
+                    HorizontalAlignment="Left"
+                    Maximum="100"
+                    Visibility="{x:Bind Vm.HasBattery, Mode=OneWay}"
+                    Value="{x:Bind Vm.BatteryPercent, Mode=OneWay}" />
+            </StackPanel>
+            <c:SceneButton
+                Margin="0,18,24,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top" />
+        </Grid>
+        <!--  A card for each controller, hidden if there is only one.  -->
+        <c:WrapRow
+            x:Name="Pads"
+            Grid.Row="1"
+            Margin="24,4"
+            HorizontalAlignment="Center"
+            Gap="10"
+            Visibility="Collapsed">
+            <Button
+                Click="IdentifyPad"
+                Content="{c:T Key=app.Find}"
+                ToolTipService.ToolTip="{c:T Key=app.TheSelectedControllerBlinks}" />
+        </c:WrapRow>
+        <StackPanel
+            Grid.Row="2"
+            Margin="24,8,24,0"
+            Spacing="8">
+            <InfoBar
+                CloseButtonClick="CloseTip"
+                IsOpen="{x:Bind Vm.LowBattery.IsOpen, Mode=OneWay}"
+                Message="{x:Bind core:Loc.T(Vm.LowBattery.Text)}"
+                Severity="Warning"
+                Tag="{x:Bind Vm.LowBattery}"
+                Visibility="{x:Bind Vm.LowBattery.IsOpen, Mode=OneWay}" />
+            <InfoBar
+                CloseButtonClick="CloseTip"
+                IsOpen="{x:Bind Vm.TwoControllers.IsOpen, Mode=OneWay}"
+                Message="{x:Bind core:Loc.T(Vm.TwoControllers.Text)}"
+                Severity="Warning"
+                Tag="{x:Bind Vm.TwoControllers}"
+                Visibility="{x:Bind Vm.TwoControllers.IsOpen, Mode=OneWay}">
+                <InfoBar.ActionButton>
+                    <Button
+                        HorizontalAlignment="Right"
+                        Click="OpenPage"
+                        Content="{c:T Key=common.Open}"
+                        Tag="{x:Bind Vm.TwoControllers.Page}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+            <InfoBar
+                CloseButtonClick="CloseTip"
+                IsOpen="{x:Bind Vm.Drift.IsOpen, Mode=OneWay}"
+                Message="{x:Bind core:Loc.T(Vm.Drift.Text)}"
+                Tag="{x:Bind Vm.Drift}"
+                Visibility="{x:Bind Vm.Drift.IsOpen, Mode=OneWay}">
+                <InfoBar.ActionButton>
+                    <Button
+                        HorizontalAlignment="Right"
+                        Click="OpenPage"
+                        Content="{c:T Key=common.Open}"
+                        Tag="{x:Bind Vm.Drift.Page}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+        </StackPanel>
+        <!--  The active settings. A click opens the page where they can be changed.  -->
+        <c:WrapRow
+            Grid.Row="3"
+            Margin="24,8,24,16"
+            HorizontalAlignment="Center">
+            <Button Style="{StaticResource PlainButtonStyle}" Visibility="{x:Bind Vm.HasProfiles, Mode=OneWay}">
+                <Button.Flyout>
+                    <MenuFlyout Opening="ListProfiles" Placement="Top" />
+                </Button.Flyout>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Style="{StaticResource NoteStyle}"><Run Text="{x:Bind core:Loc.TitleWithColon('games.Profile')}" /><Run FontWeight="SemiBold" Text="{x:Bind core:Loc.T(Vm.Profile), Mode=OneWay}" /></TextBlock>
+                    <FontIcon FontSize="10" Glyph="&#xE70D;" />
+                </StackPanel>
+            </Button>
+            <Button Click="OpenPage" Style="{StaticResource PlainButtonStyle}" Tag="emulation">
+                <TextBlock Style="{StaticResource NoteStyle}"><Run Text="{x:Bind core:Loc.TitleWithColon('tray.GamesSee')}" /><Run FontWeight="SemiBold" Text="{x:Bind core:Loc.T(Vm.Games), Mode=OneWay}" /></TextBlock>
+            </Button>
+            <Button Click="OpenPage" Style="{StaticResource PlainButtonStyle}" Tag="sound">
+                <TextBlock Style="{StaticResource NoteStyle}"><Run Text="{x:Bind core:Loc.TitleWithColon('app.Sound')}" /><Run FontWeight="SemiBold" Text="{x:Bind core:Loc.T(Vm.Sound), Mode=OneWay}" /></TextBlock>
+            </Button>
+            <Button Click="OpenPage" Style="{StaticResource PlainButtonStyle}" Tag="lighting">
+                <TextBlock Style="{StaticResource NoteStyle}"><Run Text="{x:Bind core:Loc.TitleWithColon('tray.Light')}" /><Run FontWeight="SemiBold" Text="{x:Bind core:Loc.T(Vm.Light), Mode=OneWay}" /></TextBlock>
+            </Button>
+            <Button Click="OpenPage" Style="{StaticResource PlainButtonStyle}" Tag="paint">
+                <TextBlock Style="{StaticResource NoteStyle}"><Run Text="{x:Bind core:Loc.TitleWithColon('paint.Title')}" /><Run FontWeight="SemiBold" Text="{x:Bind core:Loc.T(Vm.Skin), Mode=OneWay}" /></TextBlock>
+            </Button>
+        </c:WrapRow>
+    </Grid>
+</c:DevicePage>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<v:StepDialog
+    x:Class="Dualsmith.Views.CenterDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:v="using:Dualsmith.Views">
+    <c:SideBySide
+        x:Name="Sticks"
+        LeftName="common.LeftStick"
+        RightName="common.RightStick"
+        ShowsBelow="True">
+        <c:SideBySide.Resources>
+            <Style x:Key="ArrowStyle" BasedOn="{StaticResource DefaultRepeatButtonStyle}" TargetType="RepeatButton">
+                <Setter Property="Width" Value="44" />
+                <Setter Property="Delay" Value="400" />
+                <Setter Property="Interval" Value="50" />
+                <Setter Property="IsTabStop" Value="False" />
+            </Style>
+        </c:SideBySide.Resources>
+        <c:SideBySide.Left>
+            <c:StickPlot x:Name="LeftStick" IsPrecise="True" />
+        </c:SideBySide.Left>
+        <c:SideBySide.Right>
+            <c:StickPlot x:Name="RightStick" IsPrecise="True" />
+        </c:SideBySide.Right>
+        <!--  Tag: stick, horizontal and vertical step.  -->
+        <c:SideBySide.LeftBelow>
+            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                <RepeatButton
+                    AutomationProperties.Name="{c:T Key=calibration.DotLeft}"
+                    Click="Move"
+                    Content="←"
+                    Style="{StaticResource ArrowStyle}"
+                    Tag="0 -1 0" />
+                <RepeatButton
+                    AutomationProperties.Name="{c:T Key=calibration.DotUp}"
+                    Click="Move"
+                    Content="↑"
+                    Style="{StaticResource ArrowStyle}"
+                    Tag="0 0 -1" />
+                <RepeatButton
+                    AutomationProperties.Name="{c:T Key=calibration.DotDown}"
+                    Click="Move"
+                    Content="↓"
+                    Style="{StaticResource ArrowStyle}"
+                    Tag="0 0 1" />
+                <RepeatButton
+                    AutomationProperties.Name="{c:T Key=calibration.DotRight}"
+                    Click="Move"
+                    Content="→"
+                    Style="{StaticResource ArrowStyle}"
+                    Tag="0 1 0" />
+            </StackPanel>
+        </c:SideBySide.LeftBelow>
+        <c:SideBySide.RightBelow>
+            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                <RepeatButton
+                    AutomationProperties.Name="{c:T Key=calibration.DotLeft}"
+                    Click="Move"
+                    Content="←"
+                    Style="{StaticResource ArrowStyle}"
+                    Tag="1 -1 0" />
+                <RepeatButton
+                    AutomationProperties.Name="{c:T Key=calibration.DotUp}"
+                    Click="Move"
+                    Content="↑"
+                    Style="{StaticResource ArrowStyle}"
+                    Tag="1 0 -1" />
+                <RepeatButton
+                    AutomationProperties.Name="{c:T Key=calibration.DotDown}"
+                    Click="Move"
+                    Content="↓"
+                    Style="{StaticResource ArrowStyle}"
+                    Tag="1 0 1" />
+                <RepeatButton
+                    AutomationProperties.Name="{c:T Key=calibration.DotRight}"
+                    Click="Move"
+                    Content="→"
+                    Style="{StaticResource ArrowStyle}"
+                    Tag="1 1 0" />
+            </StackPanel>
+        </c:SideBySide.RightBelow>
+    </c:SideBySide>
+</v:StepDialog>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<v:StepDialog
+    x:Class="Dualsmith.Views.GyroDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:v="using:Dualsmith.Views"
+    Steps="gyro.LayItDown, gyro.Wait, calibration.Result">
+    <StackPanel Spacing="12">
+        <Border x:Name="Place" Height="246" />
+        <Grid Height="114">
+            <c:LevelBar x:Name="Bar" Margin="60,0" VerticalAlignment="Center" />
+            <StackPanel x:Name="Result" VerticalAlignment="Bottom" Spacing="12">
+                <c:GyroVerdict HorizontalAlignment="Center" Vm="{x:Bind Vm}" />
+                <c:Columns MinColumnWidth="170">
+                    <c:StatTile Caption="gyro.WithoutCorrection" Value="{x:Bind Vm.DriftBefore, Mode=OneWay}" />
+                    <c:StatTile Caption="gyro.WithCorrection" Value="{x:Bind Vm.DriftAfter, Mode=OneWay}" />
+                </c:Columns>
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</v:StepDialog>

@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<c:DevicePage
+    x:Class="Dualsmith.Views.LightingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:v="using:Dualsmith.Views"
+    xmlns:vm="using:Dualsmith.ViewModels">
+    <!--  Same layout as the free view of the tester: the controller, a card next to it and a wide card below.  -->
+    <StackPanel Spacing="12">
+        <!--
+            Tabs for the state in which the light is used. They have no content, because each one affects all cards.
+        -->
+        <c:Tabs x:Name="Parts" Margin="0,0,0,-12" Changed="SelectPart">
+            <c:Tab Title="lighting.NormalLighting" Glyph="&#xE706;" />
+            <c:Tab Title="lighting.ChargeAndBattery" Glyph="&#xEA93;" />
+            <c:Tab Title="lighting.PlayerLights" Glyph="&#xE77B;" />
+        </c:Tabs>
+        <Grid x:Name="Covered">
+            <InfoBar c:BoundText.Message="{x:Bind Vm.Cover, Mode=OneWay}" IsClosable="False" Severity="Informational">
+                <InfoBar.ActionButton>
+                    <Button HorizontalAlignment="Right" Click="Uncover" Content="{c:T Key=lighting.ShowThisLight}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+        </Grid>
+        <c:Columns MinColumnWidth="380" Weights="1, 1.08">
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel VerticalAlignment="Center" Spacing="12">
+                    <!--  The picture has a transparent margin for the glow.  -->
+                    <c:Pad3DView x:Name="Pad" Height="400" Margin="-30,-30,-30,-62" />
+                    <StackPanel HorizontalAlignment="Center" Spacing="2">
+                        <TextBlock
+                            x:Name="Chosen"
+                            HorizontalAlignment="Center"
+                            FontWeight="SemiBold"
+                            HorizontalTextAlignment="Center"
+                            Style="{StaticResource WordsStyle}" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            HorizontalTextAlignment="Center"
+                            Style="{StaticResource NoteStyle}"
+                            Text="{x:Bind Now(Vm.NowSource, Vm.NowColor, Vm.NowLeds), Mode=OneWay}" />
+                    </StackPanel>
+                    <c:WrapRow x:Name="ForTheController" HorizontalAlignment="Center">
+                        <ToggleButton
+                            x:Name="ShowCharging"
+                            Click="SwitchPreview"
+                            Content="{c:T Key=lighting.ShowOnTheController}"
+                            IsChecked="{x:Bind Vm.PreviewCharging.Value, Mode=TwoWay}"
+                            IsEnabled="{x:Bind Vm.CanPreviewCharging, Mode=OneWay}" />
+                        <Button
+                            Click="RestoreLight"
+                            Content="{c:T Key=lighting.TakeOverTheLight}"
+                            ToolTipService.ToolTip="{c:T Key=lighting.PressIfTheControllerKeepsBlinking}" />
+                    </c:WrapRow>
+                </StackPanel>
+            </Border>
+            <!--  Same height as the controller next to them.  -->
+            <Grid x:Name="PartEffects">
+                <c:Card
+                    Title="lighting.NormalLighting"
+                    Glyph="&#xE706;"
+                    Switch="{x:Bind Vm.IsOn}">
+                    <c:Card.Rest>
+                        <c:EffectTiles x:Name="Effects" Opacity="{x:Bind v:LightingPage.Strength(Vm.IsOn.Value), Mode=OneWay}" />
+                    </c:Card.Rest>
+                </c:Card>
+                <Grid RowDefinitions="*,Auto" RowSpacing="12">
+                    <c:Card
+                        Title="lighting.WhileCharging"
+                        Glyph="&#xEA93;"
+                        Switch="{x:Bind Vm.ChargingEnabled}">
+                        <c:Card.Rest>
+                            <c:EffectTiles
+                                x:Name="ChargingEffects"
+                                Opacity="{x:Bind v:LightingPage.Strength(Vm.ChargingEnabled.Value), Mode=OneWay}" />
+                        </c:Card.Rest>
+                    </c:Card>
+                    <c:Card
+                        Title="lighting.LowBattery"
+                        Grid.Row="1"
+                        Glyph="&#xE851;"
+                        Hint="lighting.LowBatteryNote"
+                        Switch="{x:Bind Vm.LowBatteryWarning}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <c:SliderRow
+                                Format="0'%'"
+                                From="5"
+                                Header="lighting.LowBatteryThreshold"
+                                Setting="{x:Bind Vm.LowBatteryThreshold}"
+                                Step="10"
+                                To="45" />
+                            <ToggleButton
+                                x:Name="ShowLowBattery"
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Click="SwitchPreview"
+                                Content="{c:T Key=lighting.ShowOnTheController}"
+                                IsChecked="{x:Bind Vm.PreviewLowBattery.Value, Mode=TwoWay}"
+                                IsEnabled="{x:Bind Vm.LowBatteryWarning.Value, Mode=OneWay}" />
+                        </Grid>
+                    </c:Card>
+                </Grid>
+                <c:Card x:Name="PlayerLights" Title="lighting.PlayerLights" Glyph="&#xE77B;">
+                    <c:Tabs x:Name="LedTimes" Margin="0,0,0,-12" Changed="ChangeLedTime">
+                        <c:Tab Title="lighting.WithoutCharging" />
+                        <c:Tab Title="lighting.WhileCharging" />
+                    </c:Tabs>
+                    <c:Card.Rest>
+                        <Grid>
+                            <c:EffectTiles x:Name="PlayerEffects" />
+                            <c:EffectTiles x:Name="ChargingPlayerEffects" />
+                        </Grid>
+                    </c:Card.Rest>
+                </c:Card>
+            </Grid>
+        </c:Columns>
+        <Border Style="{StaticResource CardStyle}">
+            <Grid x:Name="PartSettings">
+                <c:Columns
+                    ColumnSpacing="24"
+                    MinColumnWidth="220"
+                    SkipsHidden="True"
+                    Weights="1.72, 1, 1">
+                    <c:ColorSwatches
+                        Header="lighting.Color"
+                        Setting="{x:Bind Vm.Color}"
+                        Visibility="{x:Bind Vm.UsesColor, Mode=OneWay}" />
+                    <c:ColorSwatches
+                        Header="lighting.SecondColor"
+                        Setting="{x:Bind Vm.Color2}"
+                        Visibility="{x:Bind Vm.UsesColor2, Mode=OneWay}" />
+                    <c:SliderRow
+                        Format="0%"
+                        Header="common.Brightness"
+                        Setting="{x:Bind Vm.Brightness}" />
+                    <c:SliderRow
+                        Format="×0.0"
+                        From="0.2"
+                        Header="lighting.Speed"
+                        Setting="{x:Bind Vm.Speed}"
+                        Step="0.1"
+                        To="4"
+                        Visibility="{x:Bind Vm.UsesSpeed, Mode=OneWay}" />
+                    <TextBlock
+                        Style="{StaticResource NoteStyle}"
+                        Text="{c:T Key=lighting.ScreenNote}"
+                        Visibility="{x:Bind Vm.UsesScreen, Mode=OneWay}" />
+                </c:Columns>
+                <StackPanel Spacing="12">
+                    <c:Columns ColumnSpacing="24" MinColumnWidth="220">
+                        <c:SliderRow
+                            Format="0%"
+                            Header="common.Brightness"
+                            Setting="{x:Bind Vm.ChargingBrightness}" />
+                        <c:SliderRow
+                            Format="×0.0"
+                            From="0.2"
+                            Header="lighting.Speed"
+                            Setting="{x:Bind Vm.ChargingSpeed}"
+                            Step="0.1"
+                            To="4" />
+                        <c:Choice
+                            Header="lighting.Color"
+                            Items="{x:Bind vm:LightingViewModel.ChargingColors}"
+                            Setting="{x:Bind Vm.ChargingBatteryColor}" />
+                        <c:Choice
+                            Header="lighting.WhenCharged"
+                            Items="{x:Bind vm:LightingViewModel.FullChargeChoices}"
+                            Setting="{x:Bind Vm.WhenFull}" />
+                    </c:Columns>
+                    <c:Columns
+                        ColumnSpacing="24"
+                        MinColumnWidth="300"
+                        SkipsHidden="True"
+                        Visibility="{x:Bind Vm.UsesChargingColors, Mode=OneWay}">
+                        <c:ColorSwatches
+                            Header="lighting.CustomColor"
+                            Setting="{x:Bind Vm.ChargingColor}"
+                            Visibility="{x:Bind c:VisibleIf.Not(Vm.ChargingBatteryColor.Value), Mode=OneWay}" />
+                        <c:ColorSwatches
+                            Header="lighting.FullChargeColor"
+                            Setting="{x:Bind Vm.FullColor}"
+                            Visibility="{x:Bind Vm.UsesFullColor, Mode=OneWay}" />
+                    </c:Columns>
+                </StackPanel>
+                <StackPanel Spacing="12">
+                    <c:Columns
+                        ColumnSpacing="24"
+                        MinColumnWidth="300"
+                        SkipsHidden="True">
+                        <c:Choice
+                            Header="common.Brightness"
+                            Items="{x:Bind vm:LightingViewModel.LedBrightnesses}"
+                            Setting="{x:Bind Vm.PlayerLedBrightness}" />
+                        <!--  Always visible, otherwise the space next to the brightness would be empty.  -->
+                        <c:SliderRow
+                            x:Name="LedSpeed"
+                            Format="×0.0"
+                            From="0.2"
+                            Header="lighting.Speed"
+                            IsEnabled="{x:Bind Vm.UsesLedSpeed, Mode=OneWay}"
+                            Setting="{x:Bind Vm.PlayerLedSpeed}"
+                            Step="0.1"
+                            To="4" />
+                        <c:SliderRow
+                            x:Name="ChargingLedSpeed"
+                            Format="×0.0"
+                            From="0.2"
+                            Header="lighting.Speed"
+                            IsEnabled="{x:Bind Vm.UsesChargingLedSpeed, Mode=OneWay}"
+                            Setting="{x:Bind Vm.ChargingLedSpeed}"
+                            Step="0.1"
+                            To="4" />
+                    </c:Columns>
+                    <StackPanel x:Name="UsualLeds" Spacing="12">
+                        <StackPanel
+                            x:Name="OwnLeds"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            Visibility="{x:Bind Vm.UsesCustomLeds, Mode=OneWay}" />
+                        <TextBlock c:BoundText.Text="{x:Bind Vm.LedsNote, Mode=OneWay}" Style="{StaticResource NoteStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </StackPanel>
+</c:DevicePage>

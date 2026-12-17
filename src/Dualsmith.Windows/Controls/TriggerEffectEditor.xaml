@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.TriggerEffectEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:vm="using:Dualsmith.ViewModels"
+    IsTabStop="False">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Parameter" x:DataType="vm:TriggerParameter">
+            <c:SliderRow
+                Format="0"
+                From="{x:Bind Min}"
+                Header="{x:Bind Name}"
+                Setting="{x:Bind Value}"
+                Step="1"
+                To="{x:Bind Max}" />
+        </DataTemplate>
+    </UserControl.Resources>
+    <StackPanel Spacing="12">
+        <ComboBox x:Name="Kind" HorizontalAlignment="Stretch" />
+        <StackPanel x:Name="Parameters" c:Repeater.Template="{StaticResource Parameter}" Spacing="12" />
+        <TextBox
+            x:Name="Bytes"
+            Header="{c:T Key=triggers.ElevenBytesHex}"
+            TextChanged="ParseBytes"
+            Visibility="Collapsed" />
+    </StackPanel>
+</UserControl>

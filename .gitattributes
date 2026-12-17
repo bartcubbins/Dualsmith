@@ -1,0 +1,6 @@
+* text=auto
+
+# Shell scripts require LF line endings.
+packaging/linux/* text eol=lf
+packaging/release/*.sh text eol=lf
+src/Dualsmith.Linux/System/* text eol=lf

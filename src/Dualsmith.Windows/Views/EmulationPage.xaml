@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<c:DevicePage
+    x:Class="Dualsmith.Views.EmulationPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:vm="using:Dualsmith.ViewModels">
+    <StackPanel Spacing="12">
+        <!--  The choice of the controller comes first. What it needs is in a card below it.  -->
+        <c:Columns x:Name="Targets" MinColumnWidth="170" />
+        <TextBlock
+            Margin="4,0,4,2"
+            FontSize="12"
+            Style="{StaticResource NoteStyle}"
+            Text="{c:T Key=emulation.OnlineGames}" />
+        <Border Padding="18,10" Style="{StaticResource CardStyle}">
+            <StackPanel Spacing="8">
+                <Grid
+                    ColumnDefinitions="Auto,*"
+                    ColumnSpacing="12"
+                    Visibility="{x:Bind c:VisibleIf.Filled(Vm.Delay), Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon
+                            FontSize="16"
+                            Glyph="&#xE9D9;"
+                            Style="{StaticResource AccentIconStyle}" />
+                        <TextBlock Style="{StaticResource WordsStyle}" Text="{c:T Key=emulation.Delay}" />
+                        <c:Hint Keys="tester.AboutTheDelay" />
+                    </StackPanel>
+                    <TextBlock
+                        Grid.Column="1"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Text="{x:Bind Vm.Delay, Mode=OneWay}" />
+                </Grid>
+                <c:EmulationSetup x:Name="Setup" Changed="Remake" />
+            </StackPanel>
+        </Border>
+        <!--  All sections with their state on the left, the settings of the selected one on the right.  -->
+        <!--  The minimum width at which the button map is readable.  -->
+        <c:Columns MinColumnWidth="400" Weights="1, 3">
+            <Border VerticalAlignment="Top" Style="{StaticResource CardStyle}">
+                <c:SideList
+                    x:Name="Parts"
+                    Margin="-8,-6"
+                    AutomationProperties.Name="{c:T Key=app.Emulation}"
+                    SelectionChanged="ShowPart">
+                    <c:SideItem
+                        Title="emulation.Buttons"
+                        Glyph="&#xE8AB;"
+                        State="{x:Bind Vm.ButtonsState, Mode=OneWay}" />
+                    <c:SideItem
+                        Title="emulation.SticksAndTriggers"
+                        Glyph="&#xE7C2;"
+                        State="{x:Bind Vm.SticksState, Mode=OneWay}" />
+                    <c:SideItem
+                        Title="emulation.EffectsFromTheGame"
+                        Glyph="&#xE877;"
+                        State="{x:Bind Vm.RumbleState, Mode=OneWay}" />
+                    <c:SideItem
+                        Title="emulation.Gyroscope"
+                        Glyph="&#xE7AD;"
+                        State="{x:Bind Vm.GyroState, Mode=OneWay}" />
+                    <c:SideItem
+                        Title="common.Touchpad"
+                        Glyph="&#xEFA5;"
+                        State="{x:Bind Vm.TouchpadState, Mode=OneWay}" />
+                    <c:SideItem
+                        Title="common.AdaptiveTriggers"
+                        Glyph="&#xE9E9;"
+                        State="{x:Bind Vm.TriggersState, Mode=OneWay}" />
+                </c:SideList>
+            </Border>
+            <StackPanel VerticalAlignment="Top" Spacing="12">
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="12">
+                        <TextBlock x:Name="PartTitle" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <Grid x:Name="PartSettings">
+                            <StackPanel Spacing="12">
+                                <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=emulation.ClickAButton}" />
+                                <c:ButtonMap x:Name="Map" />
+                                <Button Command="{x:Bind Vm.RestoreButtons}" Content="{c:T Key=emulation.RestoreTheStandardButtons}" />
+                            </StackPanel>
+                            <StackPanel Spacing="12">
+                                <c:Toggle Header="emulation.SoftwareCalibrationAndStickCurves" Setting="{x:Bind Vm.StickProcessing}" />
+                                <c:Toggle Header="emulation.TriggerProcessing" Setting="{x:Bind Vm.TriggerProcessing}" />
+                                <c:Toggle Header="emulation.SwapTheSticks" Setting="{x:Bind Vm.SwapSticks}" />
+                                <c:Combo
+                                    Header="common.LeftStick"
+                                    Items="{x:Bind vm:EmulationViewModel.StickTargets}"
+                                    Setting="{x:Bind Vm.LeftStickAs}" />
+                                <c:Combo
+                                    Header="common.RightStick"
+                                    Items="{x:Bind vm:EmulationViewModel.StickTargets}"
+                                    Setting="{x:Bind Vm.RightStickAs}" />
+                                <c:SliderRow
+                                    Format="0%"
+                                    From="0.2"
+                                    Header="emulation.StickPointerSpeed"
+                                    Setting="{x:Bind Vm.PointerSpeed}"
+                                    Step="0.05"
+                                    To="3"
+                                    Visibility="{x:Bind Vm.StickIsMouse, Mode=OneWay}" />
+                                <c:Combo
+                                    Header="emulation.TriggerMode"
+                                    Items="{x:Bind vm:EmulationViewModel.TriggerModes}"
+                                    Setting="{x:Bind Vm.TriggerMode}" />
+                                <c:SliderRow
+                                    Format="0%"
+                                    From="0.05"
+                                    Header="emulation.PressThreshold"
+                                    Setting="{x:Bind Vm.TriggerThreshold}"
+                                    Visibility="{x:Bind Vm.UsesThreshold, Mode=OneWay}" />
+                            </StackPanel>
+                            <StackPanel Spacing="12">
+                                <c:Toggle Header="common.Vibration" Setting="{x:Bind Vm.Rumble}" />
+                                <StackPanel Spacing="12" Visibility="{x:Bind Vm.Rumble.Value, Mode=OneWay}">
+                                    <c:SliderRow
+                                        Format="0%"
+                                        Header="emulation.VibrationStrength"
+                                        Setting="{x:Bind Vm.RumbleStrength}"
+                                        Step="0.05"
+                                        To="2" />
+                                    <c:Toggle Header="emulation.SwapTheMotors" Setting="{x:Bind Vm.SwapMotors}" />
+                                </StackPanel>
+                                <c:Toggle
+                                    Header="emulation.LightColorFromTheGame"
+                                    Setting="{x:Bind Vm.GameLight}"
+                                    Visibility="{x:Bind Vm.LooksLikeSony, Mode=OneWay}" />
+                            </StackPanel>
+                            <StackPanel Spacing="12">
+                                <c:Combo
+                                    Header="emulation.Controls"
+                                    Items="{x:Bind vm:EmulationViewModel.GyroModes}"
+                                    Setting="{x:Bind Vm.Gyro}" />
+                                <TextBlock
+                                    Style="{StaticResource NoteStyle}"
+                                    Text="{c:T Key=emulation.DualShock4PassesTheGyroscopeTo}"
+                                    Visibility="{x:Bind Vm.LooksLikeSony, Mode=OneWay}" />
+                                <StackPanel Spacing="12" Visibility="{x:Bind Vm.UsesGyro, Mode=OneWay}">
+                                    <c:Combo
+                                        Header="emulation.ActiveWhen"
+                                        Items="{x:Bind vm:EmulationViewModel.GyroActivations}"
+                                        Setting="{x:Bind Vm.GyroWhen}" />
+                                    <c:Combo
+                                        Header="emulation.GyroTurnsWith"
+                                        Items="{x:Bind vm:EmulationViewModel.GyroAxes}"
+                                        Setting="{x:Bind Vm.GyroTurn}" />
+                                    <c:SliderRow
+                                        From="0.1"
+                                        Header="emulation.SensitivityX"
+                                        Setting="{x:Bind Vm.GyroSensitivityX}"
+                                        Step="0.1"
+                                        To="5" />
+                                    <c:SliderRow
+                                        From="0.1"
+                                        Header="emulation.SensitivityY"
+                                        Setting="{x:Bind Vm.GyroSensitivityY}"
+                                        Step="0.1"
+                                        To="5" />
+                                    <c:SliderRow
+                                        Format="0%"
+                                        Header="emulation.GyroSmoothing"
+                                        Setting="{x:Bind Vm.GyroSmoothing}"
+                                        Step="0.05" />
+                                    <c:SliderRow
+                                        Format="0%"
+                                        Header="emulation.GyroAcceleration"
+                                        Setting="{x:Bind Vm.GyroAcceleration}"
+                                        Step="0.05"
+                                        To="2" />
+                                    <c:SliderRow
+                                        Header="emulation.DeadZoneS"
+                                        Setting="{x:Bind Vm.GyroDeadzone}"
+                                        Step="0.1"
+                                        To="10" />
+                                    <c:SliderRow
+                                        Format="0%"
+                                        Header="emulation.GyroStickMinimum"
+                                        Setting="{x:Bind Vm.GyroStickMinimum}"
+                                        To="0.5"
+                                        Visibility="{x:Bind Vm.GyroIsStick, Mode=OneWay}" />
+                                    <c:Toggle Header="common.InvertX" Setting="{x:Bind Vm.GyroInvertX}" />
+                                    <c:Toggle Header="common.InvertY" Setting="{x:Bind Vm.GyroInvertY}" />
+                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{c:T Key=gyro.Calibration}" />
+                                    <c:GyroPanel Started="CalibrateGyro" Vm="{x:Bind Gyro}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Spacing="12">
+                                <StackPanel Spacing="12" Visibility="{x:Bind Vm.LooksLikeSony, Mode=OneWay}">
+                                    <c:Toggle Header="emulation.PassTheTouchpadToTheGame" Setting="{x:Bind Vm.TouchpadToGame}" />
+                                    <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=emulation.TheGameSeesTouchesAndThe}" />
+                                </StackPanel>
+                                <c:Combo
+                                    Header="emulation.Controls"
+                                    Items="{x:Bind vm:EmulationViewModel.TouchpadModes}"
+                                    Setting="{x:Bind Vm.Touchpad}" />
+                                <c:SliderRow
+                                    From="0.1"
+                                    Header="common.Sensitivity"
+                                    Setting="{x:Bind Vm.TouchpadSensitivity}"
+                                    Step="0.1"
+                                    To="4"
+                                    Visibility="{x:Bind Vm.TouchpadIsStick, Mode=OneWay}" />
+                                <TextBlock
+                                    Style="{StaticResource NoteStyle}"
+                                    Text="{c:T Key=emulation.TheSpeedAndGesturesAreSet}"
+                                    Visibility="{x:Bind Vm.TouchpadIsMouse, Mode=OneWay}" />
+                            </StackPanel>
+                            <StackPanel Spacing="12">
+                                <TextBlock
+                                    Style="{StaticResource NoteStyle}"
+                                    Text="{c:T Key=emulation.GamesCantControlThemThroughEmulation}"
+                                    Visibility="{x:Bind c:VisibleIf.Not(Vm.GameDrivesTriggers), Mode=OneWay}" />
+                                <TextBlock
+                                    Style="{StaticResource NoteStyle}"
+                                    Text="{c:T Key=emulation.TheGameControlsTheTriggers}"
+                                    Visibility="{x:Bind Vm.GameDrivesTriggers, Mode=OneWay}" />
+                                <c:Combo
+                                    Header="triggers.Set"
+                                    Items="{x:Bind vm:EmulationViewModel.TriggerSets}"
+                                    Setting="{x:Bind Vm.TriggerSetIndex}" />
+                                <c:Columns MinColumnWidth="200">
+                                    <c:TriggerEffectEditor Effect="{x:Bind Vm.LeftTrigger}" />
+                                    <c:TriggerEffectEditor Effect="{x:Bind Vm.RightTrigger}" />
+                                </c:Columns>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <!--  Only shown with the buttons.  -->
+                <StackPanel x:Name="ButtonExtras" Spacing="12">
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="8">
+                            <c:Toggle
+                                Glyph="&#xE945;"
+                                Header="emulation.Turbo"
+                                Setting="{x:Bind Vm.UsesTurbo}" />
+                            <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=emulation.WhatTurboDoes}" />
+                            <c:SliderRow
+                                Format="0"
+                                From="2"
+                                Header="emulation.TurboRateHz"
+                                Setting="{x:Bind Vm.TurboRate}"
+                                Step="1"
+                                To="30"
+                                Visibility="{x:Bind Vm.UsesTurbo.Value, Mode=OneWay}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="8">
+                            <c:Toggle
+                                Glyph="&#xE765;"
+                                Header="emulation.KeysWithoutEmulation"
+                                Setting="{x:Bind Vm.KeysWithoutEmulation}" />
+                            <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=emulation.KeysNote}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </c:Columns>
+    </StackPanel>
+</c:DevicePage>

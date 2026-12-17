@@ -1,0 +1,23 @@
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<!-- libopus for audio over Bluetooth. Not part of the repository: the first build compiles it from the official source
+     to out\vendor\opus. -->
+<Project>
+  <PropertyGroup>
+    <OpusPlatform>$(Platform.ToLower())</OpusPlatform>
+    <OpusPlatform Condition="'$(OpusPlatform)' == '' or '$(OpusPlatform)' == 'anycpu'">x64</OpusPlatform>
+    <OpusScript>$(MSBuildThisFileDirectory)build.ps1</OpusScript>
+    <OpusLibrary>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\out\vendor\opus\win-$(OpusPlatform)\opus.dll'))</OpusLibrary>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- IfDifferent: all test platforms share one output folder, so a newer file there may belong to another platform.
+         -->
+    <Content Include="$(OpusLibrary)" Link="opus.dll" CopyToOutputDirectory="IfDifferent" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="BuildOpus" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true'" Inputs="$(OpusScript)" Outputs="$(OpusLibrary)">
+    <Message Importance="high" Text="Building opus.dll for $(OpusPlatform), only this time" />
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(OpusScript)&quot; -Platform $(OpusPlatform)" />
+  </Target>
+</Project>

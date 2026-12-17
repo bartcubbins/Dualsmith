@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.ThemeTile"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+    <ToggleButton
+        x:Name="Tile"
+        Padding="12,10"
+        VerticalAlignment="Stretch"
+        Click="Choose"
+        Style="{StaticResource TileStyle}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <!--  Preview of the two main colours.  -->
+            <Border
+                x:Name="Shell"
+                Width="40"
+                Height="26"
+                Style="{StaticResource SampleStyle}">
+                <Border
+                    x:Name="Center"
+                    Width="14"
+                    Height="15"
+                    VerticalAlignment="Bottom"
+                    CornerRadius="4,4,0,0" />
+            </Border>
+            <TextBlock x:Name="Words" Grid.Column="1" Style="{StaticResource WordsStyle}" />
+        </Grid>
+    </ToggleButton>
+</UserControl>

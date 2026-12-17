@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Views.TesterFree"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:v="using:Dualsmith.Views"
+    IsTabStop="False">
+    <StackPanel Spacing="12">
+        <c:Columns MinColumnWidth="400" Weights="1.25, 1">
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="12">
+                    <c:Columns ColumnSpacing="28" MinColumnWidth="100">
+                        <StackPanel Spacing="6">
+                            <TextBlock c:BoundText.Text="{x:Bind Vm.L2, Mode=OneWay}" Style="{StaticResource NoteStyle}" />
+                            <c:LevelBar x:Name="L2" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <TextBlock c:BoundText.Text="{x:Bind Vm.R2, Mode=OneWay}" Style="{StaticResource NoteStyle}" />
+                            <c:LevelBar x:Name="R2" />
+                        </StackPanel>
+                    </c:Columns>
+                    <c:Pad3DView x:Name="Pad" Height="330" Margin="0,-14,0,-34" />
+                    <StackPanel HorizontalAlignment="Center" Spacing="2">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            c:BoundText.Text="{x:Bind Vm.Pressed, Mode=OneWay}"
+                            Style="{StaticResource WordsStyle}" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            c:BoundText.Text="{x:Bind Vm.Touch, Mode=OneWay}"
+                            Style="{StaticResource NoteStyle}" />
+                    </StackPanel>
+                    <!--
+                        Selects what moves the model. Hidden in simple mode, because the static picture cannot be
+                        rotated. Square switches between tilt and stick, so the next mode shows its symbol.
+                    -->
+                    <c:WrapRow HorizontalAlignment="Center" Visibility="{x:Bind HasModel}">
+                        <ToggleButton
+                            AutomationProperties.Name="{c:T Key=tester.FollowTheTilt}"
+                            Click="TurnByTilt"
+                            IsChecked="{x:Bind v:TesterFree.IsTilt(Vm.Turn.Value), Mode=OneWay}"
+                            ToolTipService.ToolTip="{c:T Key='tester.TheModelTurnsTogetherWithThe, tester.SquareSwitchesTiltAndStick'}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon
+                                    x:Name="SquareForTilt"
+                                    Width="20"
+                                    Height="20"
+                                    VerticalAlignment="Center"
+                                    Data="F0 M20,10 A10,10 0 1 1 0,10 A10,10 0 1 1 20,10 Z M18.75,10 A8.75,8.75 0 1 1 1.25,10 A8.75,8.75 0 1 1 18.75,10 Z M5,5 H15 V15 H5 Z M6.5,6.5 H13.5 V13.5 H6.5 Z" />
+                                <TextBlock Style="{StaticResource WordsStyle}" Text="{c:T Key=tester.FollowTheTilt}" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton
+                            AutomationProperties.Name="{c:T Key=tester.TurnWithTheStick}"
+                            Click="TurnByStick"
+                            IsChecked="{x:Bind v:TesterFree.IsStick(Vm.Turn.Value), Mode=OneWay}"
+                            ToolTipService.ToolTip="{c:T Key='tester.TheLeftStickTurnsTheModel, tester.SquareSwitchesTiltAndStick'}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon
+                                    x:Name="SquareForStick"
+                                    Width="20"
+                                    Height="20"
+                                    VerticalAlignment="Center"
+                                    Data="F0 M20,10 A10,10 0 1 1 0,10 A10,10 0 1 1 20,10 Z M18.75,10 A8.75,8.75 0 1 1 1.25,10 A8.75,8.75 0 1 1 18.75,10 Z M5,5 H15 V15 H5 Z M6.5,6.5 H13.5 V13.5 H6.5 Z" />
+                                <TextBlock Style="{StaticResource WordsStyle}" Text="{c:T Key=tester.TurnWithTheStick}" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <!--  Also triggered by the cross button.  -->
+                        <Button AutomationProperties.Name="{c:T Key=tester.ResetTheView}" Click="OnResetView">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon
+                                    Width="20"
+                                    Height="20"
+                                    VerticalAlignment="Center"
+                                    Data="F0 M20,10 A10,10 0 1 1 0,10 A10,10 0 1 1 20,10 Z M18.75,10 A8.75,8.75 0 1 1 1.25,10 A8.75,8.75 0 1 1 18.75,10 Z M10,8.94 L13.54,5.4 L14.6,6.46 L11.06,10 L14.6,13.54 L13.54,14.6 L10,11.06 L6.46,14.6 L5.4,13.54 L8.94,10 L5.4,6.46 L6.46,5.4 Z" />
+                                <TextBlock Style="{StaticResource WordsStyle}" Text="{c:T Key=tester.ResetTheView}" />
+                            </StackPanel>
+                        </Button>
+                    </c:WrapRow>
+                </StackPanel>
+            </Border>
+            <c:Card Title="common.Sticks" Glyph="&#xE7C2;" Hint="tester.RotateTheSticksAlongTheEdge">
+                <c:Columns MinColumnWidth="150">
+                    <StackPanel Spacing="4">
+                        <Viewbox MaxWidth="260">
+                            <c:StickPlot x:Name="LeftStick" />
+                        </Viewbox>
+                        <TextBlock HorizontalAlignment="Center" Style="{StaticResource NoteStyle}" Text="{c:T Key=common.LeftStick}" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            c:BoundText.Text="{x:Bind Vm.LeftCircle, Mode=OneWay}"
+                            FontWeight="SemiBold"
+                            Style="{StaticResource WordsStyle}" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            HorizontalTextAlignment="Center"
+                            c:BoundText.Text="{x:Bind Vm.LeftNumbers, Mode=OneWay}"
+                            Style="{StaticResource MonoStyle}" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <Viewbox MaxWidth="260">
+                            <c:StickPlot x:Name="RightStick" />
+                        </Viewbox>
+                        <TextBlock HorizontalAlignment="Center" Style="{StaticResource NoteStyle}" Text="{c:T Key=common.RightStick}" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            c:BoundText.Text="{x:Bind Vm.RightCircle, Mode=OneWay}"
+                            FontWeight="SemiBold"
+                            Style="{StaticResource WordsStyle}" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            HorizontalTextAlignment="Center"
+                            c:BoundText.Text="{x:Bind Vm.RightNumbers, Mode=OneWay}"
+                            Style="{StaticResource MonoStyle}" />
+                    </StackPanel>
+                </c:Columns>
+                <c:WrapRow HorizontalAlignment="Center">
+                    <Button Command="{x:Bind Vm.ResetCircles}" Content="{c:T Key=common.ResetTheCircle}" />
+                    <CheckBox
+                        MinWidth="0"
+                        Content="{c:T Key=tester.WithSoftwareCalibration}"
+                        IsChecked="{x:Bind Vm.Calibrated.Value, Mode=TwoWay}" />
+                </c:WrapRow>
+            </c:Card>
+        </c:Columns>
+        <Border Style="{StaticResource CardStyle}">
+            <c:Tabs x:Name="Details" Changed="SelectTab">
+                <c:Tab Title="tester.Sensors">
+                    <c:Columns ColumnSpacing="28" MinColumnWidth="380">
+                        <StackPanel Spacing="12">
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{c:T Key=tester.GyroscopeS}" />
+                            <c:AxisLegend Values="{x:Bind Vm.Gyro, Mode=OneWay}" />
+                            <c:LineGraph x:Name="Gyro" Range="500" />
+                        </StackPanel>
+                        <StackPanel Spacing="12">
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{c:T Key=tester.AccelerometerG}" />
+                            <c:AxisLegend Values="{x:Bind Vm.Accel, Mode=OneWay}" />
+                            <c:LineGraph x:Name="Accel" Range="2" />
+                        </StackPanel>
+                    </c:Columns>
+                </c:Tab>
+                <c:Tab Title="tester.VibrationAndTriggers">
+                    <c:Columns ColumnSpacing="28" MinColumnWidth="380">
+                        <StackPanel Spacing="12">
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{c:T Key=common.Vibration}" />
+                            <c:SliderRow
+                                Format="0"
+                                Header="tester.LeftMotorStrong"
+                                Setting="{x:Bind Vm.LeftMotor}"
+                                Step="1"
+                                To="255" />
+                            <c:SliderRow
+                                Format="0"
+                                Header="tester.RightMotorWeak"
+                                Setting="{x:Bind Vm.RightMotor}"
+                                Step="1"
+                                To="255" />
+                            <Button Command="{x:Bind Vm.StopEverything}" Content="{c:T Key=tester.StopEverything}" />
+                        </StackPanel>
+                        <StackPanel Spacing="12">
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{c:T Key=common.AdaptiveTriggers}" />
+                            <!--  "Stop everything" resets the effects.  -->
+                            <c:Columns MinColumnWidth="180">
+                                <c:TriggerEffectEditor Effect="{x:Bind Vm.LeftTrigger, Mode=OneWay}" />
+                                <c:TriggerEffectEditor Effect="{x:Bind Vm.RightTrigger, Mode=OneWay}" />
+                            </c:Columns>
+                        </StackPanel>
+                    </c:Columns>
+                </c:Tab>
+                <c:Tab Title="tester.ButtonLog">
+                    <StackPanel Spacing="12">
+                        <TextBlock Style="{StaticResource NoteStyle}" Text="{x:Bind AboutTheLog}" />
+                        <Button Command="{x:Bind Vm.ClearLog}" Content="{c:T Key=tester.Clear}" />
+                        <TextBlock c:BoundText.Text="{x:Bind Vm.Log, Mode=OneWay}" Style="{StaticResource MonoStyle}" />
+                    </StackPanel>
+                </c:Tab>
+                <c:Tab Title="tester.ConnectionAndReports">
+                    <StackPanel Spacing="12">
+                        <v:ConnectionPanel x:Name="Connection" />
+                        <c:InfoTable x:Name="More" />
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{c:T Key=tester.RawReports}" />
+                        <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=tester.Input}" />
+                        <TextBlock c:BoundText.Text="{x:Bind Vm.RawInput, Mode=OneWay}" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=tester.OutputUSBLayout}" />
+                        <TextBlock c:BoundText.Text="{x:Bind Vm.RawOutput, Mode=OneWay}" Style="{StaticResource MonoStyle}" />
+                    </StackPanel>
+                </c:Tab>
+            </c:Tabs>
+        </Border>
+    </StackPanel>
+</UserControl>

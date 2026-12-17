@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Dualsmith in WSL": {
+      "commandName": "Executable",
+      "executablePath": "wsl.exe",
+      "commandLineArgs": "-e bash -c \"PATH=$HOME/.dotnet:$PATH dotnet Dualsmith.dll\"",
+      "workingDirectory": "$(TargetDir)"
+    }
+  }
+}

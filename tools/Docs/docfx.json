@@ -1,0 +1,78 @@
+{
+  "metadata": [
+    {
+      "src": [ { "src": "../../out/obj/docs/build/bin/Dualsmith/debug_win-x64", "files": [ "Dualsmith.Core.dll" ] } ],
+      "dest": "../../out/obj/docs/api/core",
+      "filter": "filter.yml",
+      "includePrivateMembers": true,
+      "includeExplicitInterfaceImplementations": false,
+      "namespaceLayout": "nested",
+      "memberLayout": "samePage"
+    },
+    {
+      "src": [ { "src": "../../out/obj/docs/build/bin/Dualsmith/debug_win-x64", "files": [ "Dualsmith.dll" ] } ],
+      "dest": "../../out/obj/docs/api/windows",
+      "filter": "filter.yml",
+      "includePrivateMembers": true,
+      "includeExplicitInterfaceImplementations": false,
+      "namespaceLayout": "nested",
+      "memberLayout": "samePage"
+    },
+    {
+      "src": [ { "src": "../../out/obj/docs/build/bin/Dualsmith.Linux/debug", "files": [ "Dualsmith.dll" ] } ],
+      "dest": "../../out/obj/docs/api/linux",
+      "filter": "filter.yml",
+      "includePrivateMembers": true,
+      "includeExplicitInterfaceImplementations": false,
+      "namespaceLayout": "nested",
+      "memberLayout": "samePage"
+    },
+    {
+      "src": [ { "src": "../../out/obj/docs/build/bin/Dualsmith.Android/debug", "files": [ "Dualsmith.Android.dll" ] } ],
+      "dest": "../../out/obj/docs/api/android",
+      "filter": "filter.yml",
+      "includePrivateMembers": true,
+      "includeExplicitInterfaceImplementations": false,
+      "namespaceLayout": "nested",
+      "memberLayout": "samePage"
+    }
+  ],
+  "build": {
+    "content": [
+      { "files": [ "index.md", "toc.yml" ] },
+      { "src": "../../out/obj/docs/guide", "files": [ "*.md", "toc.yml" ], "dest": "guide" },
+      { "src": "../../out/obj/docs/api/core", "files": [ "**/*.yml" ], "dest": "core" },
+      { "src": "../../out/obj/docs/api/windows", "files": [ "**/*.yml" ], "group": "windows" },
+      { "src": "../../out/obj/docs/api/linux", "files": [ "**/*.yml" ], "group": "linux" },
+      { "src": "../../out/obj/docs/api/android", "files": [ "**/*.yml" ], "group": "android" }
+    ],
+    "groups": {
+      "windows": { "dest": "windows" },
+      "linux": { "dest": "linux" },
+      "android": { "dest": "android" }
+    },
+    "resource": [
+      {
+        "src": "../../src/Dualsmith.Windows/Assets",
+        "files": [ "Square44x44Logo.targetsize-24_altform-unplated.png" ]
+      },
+      { "src": "../../design/github", "files": [ "top.webp" ] },
+      {
+        "src": "../../src/Dualsmith.Core/Assets/Fonts",
+        "files": [ "geist*.ttf" ],
+        "dest": "fonts"
+      }
+    ],
+    "output": "../../out/docs",
+    "template": [ "default", "modern", "template" ],
+    "globalMetadata": {
+      "_appName": "Dualsmith",
+      "_appTitle": "Dualsmith",
+      "_appLogoPath": "Square44x44Logo.targetsize-24_altform-unplated.png",
+      "_appFaviconPath": "Square44x44Logo.targetsize-24_altform-unplated.png",
+      "_appFooter": "Dualsmith, GPL-3.0-only",
+      "_enableSearch": true,
+      "_disableContribution": true
+    }
+  }
+}

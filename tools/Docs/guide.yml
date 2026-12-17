@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-only
+
+- name: Developing
+  href: developing.md
+- name: Using the app
+  href: using.md
+- name: Privacy
+  href: privacy.md

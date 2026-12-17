@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<ContentDialog
+    x:Class="Dualsmith.Views.ProblemDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    Title="{c:T Key=problem.Title}"
+    CloseButtonText="{c:T Key=app.Close}"
+    Opened="Collect">
+    <ContentDialog.Resources>
+        <x:Double x:Key="ContentDialogMaxWidth">700</x:Double>
+    </ContentDialog.Resources>
+    <ScrollViewer Padding="0,0,16,0">
+        <StackPanel Width="600" Spacing="12">
+            <TextBlock x:Name="How" Style="{StaticResource WordsStyle}" />
+            <TextBox
+                x:Name="Words"
+                Height="90"
+                AcceptsReturn="True"
+                Header="{c:T Key=problem.WhatHappened}"
+                MaxLength="4000"
+                PlaceholderText="{c:T Key=problem.WhatHappenedHint}"
+                TextWrapping="Wrap" />
+            <TextBox
+                x:Name="Report"
+                Height="210"
+                AcceptsReturn="True"
+                AutomationProperties.Name="{c:T Key=problem.WhatIsInIt}"
+                FontFamily="{StaticResource MonoFont}"
+                FontSize="12"
+                IsReadOnly="True"
+                Style="{StaticResource DefaultTextBoxStyle}"
+                Text="{c:T Key=problem.IsCollected}"
+                TextWrapping="Wrap">
+                <TextBox.Header>
+                    <!--  Needs its own style, otherwise it would inherit the font of the report.  -->
+                    <TextBlock
+                        FontFamily="{StaticResource ContentControlThemeFontFamily}"
+                        FontSize="{StaticResource ControlContentThemeFontSize}"
+                        Text="{c:T Key=problem.WhatIsInIt}" />
+                </TextBox.Header>
+            </TextBox>
+            <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=problem.WhatIsNot}" />
+            <c:WrapRow>
+                <Button
+                    x:Name="Save"
+                    Click="SaveToFile"
+                    Content="{c:T Key=problem.Save}"
+                    IsEnabled="False"
+                    Style="{StaticResource AccentButtonStyle}" />
+                <Button
+                    x:Name="Copy"
+                    Click="CopyAll"
+                    Content="{c:T Key=problem.Copy}"
+                    IsEnabled="False" />
+                <Button x:Name="GitHub" Click="OpenGitHub" Content="{c:T Key=problem.OpenGitHub}" />
+            </c:WrapRow>
+            <TextBlock x:Name="Done" Style="{StaticResource NoteStyle}" />
+        </StackPanel>
+    </ScrollViewer>
+</ContentDialog>

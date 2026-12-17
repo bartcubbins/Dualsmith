@@ -1,0 +1,62 @@
+/* SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com> */
+/* SPDX-License-Identifier: GPL-3.0-only */
+
+/* The fonts of the app. */
+@font-face {
+  font-family: "Geist";
+  src: url("../fonts/geist_regular.ttf");
+}
+
+@font-face {
+  font-family: "Geist";
+  font-weight: 600 900;
+  src: url("../fonts/geist_semibold.ttf");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../fonts/geistmono_regular.ttf");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-weight: 600 900;
+  src: url("../fonts/geistmono_semibold.ttf");
+}
+
+:root {
+  --bs-body-font-family: "Geist", sans-serif;
+  --bs-font-monospace: "Geist Mono", monospace;
+}
+/* Overrides of the DocFX template. Uses its colour variables, so both themes work. */
+#logo {
+  margin-right: .5rem;
+}
+
+body[data-layout="landing"] article {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+body[data-layout="landing"] article h2 {
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+}
+
+.card:hover {
+  border-color: var(--bs-primary);
+}
+
+.mermaid {
+  text-align: center;
+}
+
+.mermaid .node .label-container {
+  fill: var(--bs-tertiary-bg) !important;
+  stroke: var(--bs-primary) !important;
+  filter: none !important;
+}
+
+.mermaid .nodeLabel {
+  color: var(--bs-body-color) !important;
+}

@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-only
+[Desktop Entry]
+Type=Application
+Name=Dualsmith
+GenericName=DualSense utility
+GenericName[de]=Programm für den DualSense
+GenericName[es]=Utilidad para DualSense
+GenericName[fr]=Utilitaire pour DualSense
+GenericName[pl]=Narzędzie do kontrolera DualSense
+GenericName[ru]=Утилита для DualSense
+GenericName[uk]=Утиліта для DualSense
+Comment=Tester, stick calibration, lighting and emulation for the DualSense controller
+Comment[de]=Tester, Stick-Kalibrierung, Beleuchtung und Emulation für den DualSense-Controller
+Comment[es]=Probador, calibración de los sticks, iluminación y emulación para el mando DualSense
+Comment[fr]=Testeur, calibrage des sticks, éclairage et émulation pour la manette DualSense
+Comment[pl]=Tester, kalibracja drążków, podświetlenie i emulacja dla kontrolera DualSense
+Comment[ru]=Тестер, калибровка стиков, подсветка и эмуляция для геймпада DualSense
+Comment[uk]=Тестер, калібрування стиків, підсвітка й емуляція для геймпада DualSense
+Exec=dualsmith
+Icon=dualsmith
+Terminal=false
+Categories=Settings;HardwareSettings;Game;
+Keywords=DualSense;PS5;gamepad;controller;
+StartupWMClass=Dualsmith

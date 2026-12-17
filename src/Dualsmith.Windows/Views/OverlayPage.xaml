@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Views.OverlayPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:v="using:Dualsmith.Views"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:vm="using:Dualsmith.ViewModels">
+    <ScrollViewer HorizontalScrollMode="Disabled">
+        <Grid Padding="24,8,24,24">
+            <c:Columns MaxWidth="1400" MinColumnWidth="440">
+                <StackPanel Spacing="12">
+                    <c:Card
+                        Title="overlay.ControllerOnTheStream"
+                        Glyph="&#xE7F4;"
+                        Hint="overlay.WhoCanSeeIt, overlay.AboutThePort">
+                        <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=overlay.WhatItDoes}" />
+                        <c:Toggle Header="overlay.TurnOn" Setting="{x:Bind Vm.IsOn}" />
+                        <c:PortRow Setting="{x:Bind Vm.Port}" Visibility="{x:Bind Vm.IsOn.Value, Mode=OneWay}" />
+                        <InfoBar c:BoundText.Message="{x:Bind Vm.Problem, Mode=OneWay}" IsClosable="False" Severity="Warning" />
+                    </c:Card>
+                    <c:Card
+                        Title="overlay.HowToAdd"
+                        Glyph="&#xE71B;"
+                        Visibility="{x:Bind Vm.IsOn.Value, Mode=OneWay}">
+                        <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=overlay.Step1}" />
+                        <c:WrapRow>
+                            <TextBox
+                                MinWidth="260"
+                                VerticalAlignment="Center"
+                                AutomationProperties.Name="{c:T Key=overlay.Address}"
+                                IsReadOnly="True"
+                                Text="{x:Bind Vm.Address, Mode=OneWay}" />
+                            <Button
+                                Click="CopyAddress"
+                                Content="{c:T Key=overlay.CopyTheAddress}"
+                                Style="{StaticResource AccentButtonStyle}" />
+                            <Button Click="OpenBrowser" Content="{c:T Key=overlay.OpenInTheBrowser}" />
+                        </c:WrapRow>
+                        <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=overlay.Step2}" />
+                        <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=overlay.Step3}" />
+                        <TextBlock c:BoundText.Text="{x:Bind Vm.Viewers, Mode=OneWay}" Style="{StaticResource WordsStyle}" />
+                    </c:Card>
+                    <!--  The appearance can be changed before the overlay is enabled.  -->
+                    <c:Card Title="overlay.Look" Glyph="&#xE771;">
+                        <c:Combo
+                            Header="overlay.Highlight"
+                            Items="{x:Bind vm:OverlayViewModel.Highlights}"
+                            Setting="{x:Bind Vm.Highlight}" />
+                        <c:ColorRow
+                            Header="overlay.HighlightColor"
+                            Setting="{x:Bind Vm.HighlightColor}"
+                            Visibility="{x:Bind v:OverlayPage.IsOwn(Vm.Highlight.Value), Mode=OneWay}" />
+                        <c:Combo
+                            Header="overlay.Movement"
+                            Items="{x:Bind vm:OverlayViewModel.Turns}"
+                            Setting="{x:Bind Vm.Turn}" />
+                        <c:Toggle Header="overlay.LightsOnTheModel" Setting="{x:Bind Vm.Lights}" />
+                        <c:Toggle Header="overlay.GlowAndShadow" Setting="{x:Bind Vm.Glow}" />
+                    </c:Card>
+                </StackPanel>
+                <!--  Follows the appearance in narrow windows.  -->
+                <StackPanel Spacing="12">
+                    <c:Card
+                        x:Name="PreviewCard"
+                        Title="overlay.Preview"
+                        Glyph="&#xE7FC;">
+                        <!--  The picture has a transparent margin for the glow.  -->
+                        <v:OverlayPreview x:Name="Preview" Height="330" Margin="-18,-20,-18,-36" />
+                    </c:Card>
+                    <c:Card Title="overlay.Theme" Glyph="&#xE790;">
+                        <c:Columns x:Name="Themes" MinColumnWidth="170" />
+                    </c:Card>
+                </StackPanel>
+            </c:Columns>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

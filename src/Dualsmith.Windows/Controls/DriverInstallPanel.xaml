@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.DriverInstallPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    IsTabStop="False">
+    <StackPanel Spacing="8">
+        <Button x:Name="Action" Click="InstallOrRemove" />
+        <ProgressBar
+            x:Name="Progress"
+            Width="320"
+            MaxWidth="320"
+            HorizontalAlignment="Left"
+            IsIndeterminate="True" />
+        <TextBlock x:Name="State" Style="{StaticResource NoteStyle}" />
+        <!--  The installed version and available updates.  -->
+        <TextBlock x:Name="Age" Style="{StaticResource NoteStyle}" />
+        <HyperlinkButton
+            x:Name="Author"
+            Padding="0"
+            Content="{c:T Key=emulation.DriverPage}" />
+        <!--  The download source.  -->
+        <StackPanel x:Name="Source" Spacing="2">
+            <HyperlinkButton x:Name="Link" Padding="0">
+                <TextBlock x:Name="Address" FontSize="12" Style="{StaticResource WordsStyle}" />
+            </HyperlinkButton>
+            <TextBlock x:Name="Checksum" Style="{StaticResource MonoStyle}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

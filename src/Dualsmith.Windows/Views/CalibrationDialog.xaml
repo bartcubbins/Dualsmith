@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<v:StepDialog
+    x:Class="Dualsmith.Views.CalibrationDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:v="using:Dualsmith.Views"
+    Steps="calibration.Center, calibration.Edges, calibration.Result">
+    <c:SideBySide x:Name="Sticks" LeftName="common.LeftStick" RightName="common.RightStick">
+        <c:SideBySide.Left>
+            <c:StickPlot x:Name="LeftStick" />
+        </c:SideBySide.Left>
+        <c:SideBySide.Right>
+            <c:StickPlot x:Name="RightStick" />
+        </c:SideBySide.Right>
+    </c:SideBySide>
+</v:StepDialog>

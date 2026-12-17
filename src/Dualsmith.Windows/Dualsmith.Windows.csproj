@@ -1,0 +1,151 @@
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Dualsmith</AssemblyName>
+    <Authors>Cubbins</Authors>
+    <Copyright>Copyright (c) 2026 Pavlo Dubrova (Cubbins)</Copyright>
+    <Description>Dualsmith</Description>
+    <TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RootNamespace>Dualsmith</RootNamespace>
+    <ApplicationIcon>Assets/WindowIcon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x86;x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
+    <PublishProfile>Properties\PublishProfiles\win-$(Platform).pubxml</PublishProfile>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <UseWinUI>true</UseWinUI>
+    <!-- Unpackaged by default: simplest for raw HID access, HidHide whitelisting and debugging. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <!-- "dotnet publish" uses Native AOT. Reflection-based serialisation does not work there, so JSON types are listed
+         in AppJson.cs of Dualsmith.Core. -->
+    <PublishAot>true</PublishAot>
+    <!-- The published app. -->
+    <PublishDir>$(ArtifactsPath)\app\windows\</PublishDir>
+    <!-- Uses the installed Windows App Runtime. "-p:Standalone=true" includes it in the app. -->
+    <Standalone Condition="'$(Standalone)' == ''">false</Standalone>
+    <WindowsAppSDKSelfContained>$(Standalone)</WindowsAppSDKSelfContained>
+    <!-- The app has a custom Main (Program.cs), because only the window process needs the Windows App Runtime. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <WindowsAppSdkBootstrapInitialize>false</WindowsAppSdkBootstrapInitialize>
+    <WindowsAppSdkIncludeVersionInfo>true</WindowsAppSdkIncludeVersionInfo>
+    <DefineConstants Condition="'$(Standalone)' != 'true' and '$(Store)' != 'true'">$(DefineConstants);BOOTSTRAP</DefineConstants>
+    <!-- A dependency of WinUI for its WebView2 control, which the app does not use. -->
+    <WebView2EnableCsWinRTProjectionExcludeCoreRef>true</WebView2EnableCsWinRTProjectionExcludeCoreRef>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The library is linked into the executable, so its symbols are not shipped. -->
+    <AllowedReferenceRelatedFileExtensions Condition="'$(Configuration)' == 'Release'">.none</AllowedReferenceRelatedFileExtensions>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- Debug symbols of the native code are not shipped. They stay in out/bin. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+  </PropertyGroup>
+
+  <!-- "dotnet publish -p:Store=true" creates a package for Microsoft Store, see packaging/release. It is signed by the
+       Store. -->
+  <PropertyGroup Condition="'$(Store)' == 'true'">
+    <WindowsPackageType>MSIX</WindowsPackageType>
+    <GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <AppxBundle>Never</AppxBundle>
+    <!-- Avoids a name clash between the managed and the native symbols. -->
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(StoreManifest)' != ''">
+    <AppxManifest Remove="Package.appxmanifest" />
+    <AppxManifest Include="$(StoreManifest)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Manifest Include="$(ApplicationManifest)" />
+    <!-- Removes the build path from the executable. -->
+    <LinkerArg Include="/PDBALTPATH:$(AssemblyName).pdb" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dualsmith.Core\Dualsmith.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The components of Microsoft.WindowsAppSDK 1.8.260921001 without AI, ML and widgets. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.Foundation" Version="1.8.260803002" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.InteractiveExperiences" Version="1.8.260708001" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="1.8.260921001" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="1.8.260803003" />
+    <!-- Source generator for the functions listed in NativeMethods.txt. Not shipped with the app. -->
+    <PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.382" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+    <PackageReference Include="System.Drawing.Common" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The window icon is loaded from this file, which "publish" would omit by default. -->
+    <Content Remove="Assets\*.ico" />
+    <None Remove="Assets\*.ico" />
+    <Content Include="Assets\*.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Controller pictures for simple mode and notifications, rendered by tools/PadPictures. -->
+    <Content Include="..\Dualsmith.Core\Assets\Pad\*.png" Link="Assets\Pad\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The notification sounds. -->
+    <Content Include="..\Dualsmith.Core\Assets\Sounds\*.wav" Link="Assets\Sounds\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The menu icons. -->
+    <Content Include="..\..\design\menu-icons\*.svg" Link="Assets\Nav\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The icon font, generated by tools/IconFontBuilder. -->
+    <Content Remove="Assets\Icons.ttf" />
+    <None Remove="Assets\Icons.ttf" />
+    <Content Include="Assets\Icons.ttf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The app fonts, generated by tools/FontBuilder. -->
+    <Content Remove="Assets\Fonts\*.ttc" />
+    <None Remove="Assets\Fonts\*.ttc" />
+    <Content Include="Assets\Fonts\*.ttc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Shown in the settings. -->
+    <None Include="..\..\LICENSE" Link="licenses\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\ADDITIONAL-TERMS" Link="licenses\ADDITIONAL-TERMS.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\licenses\third-party\*" Link="licenses\third-party\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Images for the settings and notifications. -->
+    <Content Update="Assets\Square150x150Logo.scale-200.png;Assets\Square44x44Logo.scale-200.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(DisableMsixProjectCapabilityAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
+    <ProjectCapability Include="Msix" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(DisableHasPackageAndPublishMenuAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
+    <HasPackageAndPublishMenu>true</HasPackageAndPublishMenu>
+  </PropertyGroup>
+
+  <!-- Package files that are never loaded, for WebView2 and background tasks. -->
+  <Target Name="LeaveOutUnused" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <NativeCopyLocalItems Remove="@(NativeCopyLocalItems)" Condition="'%(Filename)' == 'WebView2Loader' or '%(Filename)' == 'Microsoft.Windows.ApplicationModel.Background.UniversalBGTask'" />
+    </ItemGroup>
+  </Target>
+
+  <!-- "dotnet publish -p:Installer=true" also creates out\release\<version>\Dualsmith-Setup-<version>.exe with Inno
+       Setup. -->
+  <ItemGroup Condition="'$(Installer)' == 'true'">
+    <PackageReference Include="Tools.InnoSetup" Version="7.1.1" GeneratePathProperty="true" PrivateAssets="all" ExcludeAssets="all" />
+  </ItemGroup>
+
+  <Target Name="CleanBeforeInstaller" BeforeTargets="PrepareForPublish" Condition="'$(Installer)' == 'true'">
+    <Error Condition="'$(Platform)' != 'x64' or '$(Configuration)' != 'Release' or '$(Standalone)' == 'true'" Text="The installer is made from the usual Release x64 build: -c Release -p:Platform=x64" />
+    <RemoveDir Directories="$(PublishDir)" />
+  </Target>
+
+  <Target Name="MakeInstaller" AfterTargets="Publish" Condition="'$(Installer)' == 'true'">
+    <PropertyGroup>
+      <InstallerSource>$([System.IO.Path]::GetFullPath('$(PublishDir)').TrimEnd('\'))</InstallerSource>
+      <InnoArguments>/Qp "/O$(ArtifactsPath)\release\$(Version)" "/DSourceDir=$(InstallerSource)" "/DAppVersion=$(Version)" "/DIconFile=$(MSBuildProjectDirectory)\Assets\WindowIcon.ico" /DAppRuntimeRelease=1.8 /DAppRuntimeVersion=$(MicrosoftWindowsAppSDKFoundationAppXVersion)</InnoArguments>
+    </PropertyGroup>
+    <Exec Command="&quot;$(PkgTools_InnoSetup)\tools\ISCC.exe&quot; $(InnoArguments) &quot;$(MSBuildProjectDirectory)\..\..\packaging\windows\Dualsmith.iss&quot;" />
+  </Target>
+
+  <Import Project="..\..\tools\OpusBuilder\Opus.targets" />
+  <Import Project="..\..\tools\ShaderBuilder\Shaders.targets" />
+</Project>

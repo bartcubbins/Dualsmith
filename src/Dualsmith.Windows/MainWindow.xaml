@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<Window
+    x:Class="Dualsmith.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Dualsmith.Controls"
+    Title="Dualsmith">
+
+    <Grid x:Name="Root">
+        <Grid.Resources>
+            <ResourceDictionary>
+                <ResourceDictionary.ThemeDictionaries>
+                    <!--
+                        A soft glow behind the controller in the navigation pane, so that a black one is visible on a
+                        dark background.
+                    -->
+                    <ResourceDictionary x:Key="Light">
+                        <SolidColorBrush x:Key="PadLight" Color="Transparent" />
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="Dark">
+                        <RadialGradientBrush x:Key="PadLight">
+                            <GradientStop Offset="0" Color="#66868B99" />
+                            <GradientStop Offset="0.55" Color="#38868B99" />
+                            <GradientStop Offset="1" Color="#00868B99" />
+                        </RadialGradientBrush>
+                    </ResourceDictionary>
+                </ResourceDictionary.ThemeDictionaries>
+            </ResourceDictionary>
+        </Grid.Resources>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <!--  Placed next to the title bar element, because everything inside it drags the window.  -->
+        <Button x:Name="BackButton" Width="40" Height="32" Margin="6,0,0,0" Padding="0" Background="Transparent" BorderThickness="0" IsEnabled="False" Click="BackButton_Click">
+            <FontIcon FontSize="14" Glyph="&#xE72B;" />
+        </Button>
+        <Grid x:Name="AppTitle" Margin="50,0,0,0">
+            <StackPanel Margin="6,0,0,0" Orientation="Horizontal" Spacing="12">
+                <ImageIcon Width="16" Height="16" Source="/Assets/WindowIcon.ico" />
+                <TextBlock VerticalAlignment="Center" Style="{ThemeResource CaptionTextBlockStyle}" Text="Dualsmith" />
+            </StackPanel>
+        </Grid>
+
+        <NavigationView
+            x:Name="Nav"
+            Grid.Row="2"
+            FontFamily="{ThemeResource ContentControlThemeFontFamily}"
+            IsBackButtonVisible="Collapsed"
+            IsSettingsVisible="True"
+            OpenPaneLength="290"
+            DisplayModeChanged="Nav_DisplayModeChanged"
+            PaneClosing="Nav_PaneClosing"
+            PaneOpening="Nav_PaneOpening"
+            ItemInvoked="Nav_ItemInvoked"
+            SelectionChanged="Nav_SelectionChanged">
+            <NavigationView.Resources>
+                <!--  One surface with the page, as in the Windows settings.  -->
+                <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+                <x:Double x:Key="NavigationViewItemOnLeftIconBoxHeight">20</x:Double>
+            </NavigationView.Resources>
+            <!--  The selected controller, at the place of the user account in the Windows settings.  -->
+            <NavigationView.PaneCustomContent>
+                <Grid x:Name="PadCard" Margin="4,0,4,10" ColumnSpacing="4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="PadButton" Padding="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                            Background="Transparent" BorderThickness="0" Click="PadButton_Click">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <Grid Width="72" Height="60">
+                                <Rectangle x:Name="PadBacklight" Margin="-8,-4" Fill="{ThemeResource PadLight}" />
+                                <Image x:Name="PadImage" Width="72" />
+                            </Grid>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock x:Name="PadName" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                <!--
+                                    Only shown if a cable and Bluetooth are connected at the same time. Otherwise the
+                                    icon next to the battery is enough.
+                                -->
+                                <StackPanel x:Name="PadBoth" Orientation="Horizontal" Spacing="6" Visibility="Collapsed">
+                                    <FontIcon Width="18" FontSize="14" Glyph="&#xE88E;" />
+                                    <TextBlock VerticalAlignment="Center" Style="{ThemeResource CaptionTextBlockStyle}" Text="USB" />
+                                    <TextBlock VerticalAlignment="Center" Style="{ThemeResource CaptionTextBlockStyle}" Text="+" />
+                                    <FontIcon Width="14" FontSize="14" Glyph="&#xE702;" />
+                                    <TextBlock VerticalAlignment="Center" Style="{ThemeResource CaptionTextBlockStyle}" Text="Bluetooth" />
+                                </StackPanel>
+                                <StackPanel x:Name="PadState" Orientation="Horizontal" Spacing="6">
+                                    <FontIcon x:Name="PadConnection" Width="14" FontSize="14" />
+                                    <controls:LinkBars x:Name="PadLink" />
+                                    <controls:ChargeSign x:Name="PadBatterySign" Width="18" Size="16" />
+                                    <TextBlock x:Name="PadBattery" VerticalAlignment="Center" Style="{ThemeResource CaptionTextBlockStyle}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                    <Button x:Name="PadOff" Grid.Column="1" VerticalAlignment="Center" Click="PadOff_Click" Style="{StaticResource RoundButtonStyle}" Visibility="Collapsed">
+                        <FontIcon FontSize="14" Glyph="&#xE7E8;" />
+                    </Button>
+                </Grid>
+            </NavigationView.PaneCustomContent>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem x:Name="Guide" Tag="guide" />
+                <NavigationViewItem x:Name="Support" Tag="support" SelectsOnInvoked="False" />
+            </NavigationView.FooterMenuItems>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Grid x:Name="Header" Canvas.ZIndex="1" Padding="24,16,24,10" ColumnSpacing="12" SizeChanged="Header_SizeChanged">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="PageTitle" IsHitTestVisible="False" Style="{ThemeResource TitleTextBlockStyle}" />
+                    <HyperlinkButton x:Name="HowTo" Grid.Column="1" VerticalAlignment="Center" Visibility="Collapsed" Click="HowTo_Click" />
+                    <!--
+                        Hidden items leave no gap, so the last one is aligned with the cards of the page. In narrow
+                        windows all of them move below the title.
+                    -->
+                    <controls:WrapRow x:Name="HeaderTools" Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Center" Gap="12" SizeChanged="Header_SizeChanged">
+                        <Button x:Name="BluetoothOff" VerticalAlignment="Center" Visibility="Collapsed" Click="BluetoothOff_Click" />
+                        <Border x:Name="BatteryPill" Height="32" Padding="12,0" VerticalAlignment="Center"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="16" Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <controls:ChargeSign x:Name="BatterySign" Size="18" />
+                                <TextBlock x:Name="BatteryText" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <ComboBox x:Name="GameBox" MinWidth="180" VerticalAlignment="Center" Visibility="Collapsed"
+                                  SelectionChanged="GameBox_SelectionChanged" />
+                        <ComboBox x:Name="DeviceBox" MinWidth="230" VerticalAlignment="Center" Visibility="Collapsed"
+                                  SelectionChanged="DeviceBox_SelectionChanged" />
+                        <Button x:Name="FindDevice" VerticalAlignment="Center" Visibility="Collapsed" Click="FindDevice_Click" />
+                    </controls:WrapRow>
+                </Grid>
+                <!--  The profile being edited, see ProfileBar.  -->
+                <Grid x:Name="EditHost" Grid.Row="1" Padding="24,0,24,6" Visibility="Collapsed" />
+                <ContentControl x:Name="PageHost" Grid.Row="2" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" IsTabStop="False">
+                    <ContentControl.ContentTransitions>
+                        <TransitionCollection>
+                            <EntranceThemeTransition FromVerticalOffset="16" />
+                        </TransitionCollection>
+                    </ContentControl.ContentTransitions>
+                </ContentControl>
+            </Grid>
+        </NavigationView>
+    </Grid>
+</Window>

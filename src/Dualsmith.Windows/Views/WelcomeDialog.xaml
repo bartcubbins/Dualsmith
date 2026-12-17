@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<ContentDialog
+    x:Class="Dualsmith.Views.WelcomeDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:vm="using:Dualsmith.ViewModels"
+    DefaultButton="Secondary"
+    PrimaryButtonClick="GoBack"
+    SecondaryButtonClick="Continue">
+    <StackPanel Width="490" Spacing="12">
+        <!--  Uses the height of the tallest step, so that the dialog keeps its size.  -->
+        <Grid x:Name="Steps" MinHeight="400">
+            <StackPanel Spacing="12">
+                <Image
+                    x:Name="Icon"
+                    Width="64"
+                    Height="64"
+                    HorizontalAlignment="Center" />
+                <TextBlock HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" Text="{c:T Key=welcome.Title}" />
+                <TextBlock
+                    Margin="0,0,0,8"
+                    HorizontalTextAlignment="Center"
+                    Style="{StaticResource WordsStyle}"
+                    Text="{c:T Key=welcome.Text}" />
+                <c:Combo Header="settings.Language" Items="{x:Bind vm:SettingsViewModel.Languages}" Setting="{x:Bind Vm.Language}" />
+                <c:Combo Header="settings.Theme" Items="{x:Bind vm:SettingsViewModel.Themes}" Setting="{x:Bind Vm.Theme}" />
+                <c:Toggle Header="settings.SimpleMode" Setting="{x:Bind Vm.SimpleMode}" />
+                <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=settings.SimpleModeNote}" />
+                <HyperlinkButton
+                    HorizontalAlignment="Center"
+                    Click="Import"
+                    Content="{c:T Key=welcome.TakeTheSettings}" />
+                <InfoBar x:Name="Problem" Visibility="Collapsed" />
+            </StackPanel>
+            <StackPanel Spacing="12">
+                <TextBlock HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" Text="{c:T Key=welcome.Controller}" />
+                <!--
+                    Created when this step is opened, because the previous step selects between the picture and the 3D
+                    model.
+                -->
+                <Border x:Name="PadPlace" />
+            </StackPanel>
+            <StackPanel Spacing="12">
+                <TextBlock
+                    Margin="0,0,0,8"
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource SubtitleTextBlockStyle}"
+                    Text="{c:T Key=welcome.StartAndNotices}" />
+                <c:Toggle Header="settings.StartWithWindows" Setting="{x:Bind Vm.StartWithWindows}" />
+                <c:Toggle Header="settings.DoNotOpenTheWindowWhen" Setting="{x:Bind Vm.StartInTray}" />
+                <c:Toggle Header="settings.ClosingTheWindowKeepsTheApp" Setting="{x:Bind Vm.CloseToTray}" />
+                <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=settings.LightingAndEmulationWorkOnlyWhile}" />
+                <c:Toggle Header="settings.Notifications" Setting="{x:Bind Vm.Notifications}" />
+                <c:Toggle Header="settings.NotifySound" Setting="{x:Bind Vm.NotifySound}" />
+                <Button Click="ShowNoticeExample" Content="{c:T Key=settings.ShowAnExample}" />
+                <c:Combo
+                    x:Name="Updates"
+                    Header="welcome.LooksForUpdates"
+                    Items="{x:Bind vm:SettingsViewModel.UpdateTimes}"
+                    Setting="{x:Bind Vm.UpdatesEvery}" />
+            </StackPanel>
+            <StackPanel Spacing="12">
+                <TextBlock
+                    Margin="0,0,0,8"
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource SubtitleTextBlockStyle}"
+                    Text="{c:T Key=settings.WithTheController}" />
+                <c:Toggle Header="settings.PadControlsApp" Setting="{x:Bind Vm.PadControlsApp}" />
+                <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=settings.PadControlsAppNote}" />
+                <c:Toggle Header="settings.PsOpensApp" Setting="{x:Bind Vm.PsOpensApp}" />
+                <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=settings.PsOpensAppNote}" />
+                <TextBlock
+                    Margin="0,12,0,0"
+                    Style="{StaticResource WordsStyle}"
+                    Text="{c:T Key=welcome.WhatNext}" />
+                <c:WrapRow>
+                    <Button
+                        x:Name="Check"
+                        Click="OpenPage"
+                        Content="{c:T Key=welcome.CheckTheController}"
+                        Tag="tester" />
+                    <Button Click="OpenPage" Content="{c:T Key=welcome.OpenTheGuides}" Tag="guide" />
+                </c:WrapRow>
+            </StackPanel>
+        </Grid>
+        <PipsPager
+            x:Name="Pips"
+            HorizontalAlignment="Center"
+            NumberOfPages="4"
+            SelectedIndexChanged="ShowStep" />
+    </StackPanel>
+</ContentDialog>

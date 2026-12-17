@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<c:DevicePage
+    x:Class="Dualsmith.Views.SoundPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:core="using:Dualsmith.Core"
+    xmlns:vm="using:Dualsmith.ViewModels">
+    <StackPanel Spacing="12">
+        <InfoBar
+            Title="{c:T Key=sound.MicrophoneNeedsACable}"
+            c:BoundText.Message="{x:Bind Problem.Text}"
+            IsClosable="False"
+            Severity="Warning">
+            <InfoBar.ActionButton>
+                <HyperlinkButton
+                    Content="{c:T Key=sound.ShowTheFix}"
+                    NavigateUri="{x:Bind Problem.Link}"
+                    Visibility="{x:Bind Problem.HasLink}" />
+            </InfoBar.ActionButton>
+        </InfoBar>
+        <!--
+            Both columns have a similar height, and the last card fills the rest. Two cards are moved in code for USB.
+        -->
+        <c:Columns MinColumnWidth="380">
+            <Grid x:Name="LeftSide" RowDefinitions="Auto,*" RowSpacing="12">
+                <c:Card Title="sound.ControllerVolume" Glyph="&#xE767;" Hint="sound.WithHeadphonesAndSpeakerTheLeft">
+                    <c:SliderRow
+                        Header="common.Headphones"
+                        Setting="{x:Bind Vm.Headphones.Level}"
+                        Words="{x:Bind Vm.Headphones.Text, Mode=OneWay}" />
+                    <c:SliderRow
+                        Header="sound.ControllerSpeaker"
+                        Setting="{x:Bind Vm.Speaker.Level}"
+                        Words="{x:Bind Vm.Speaker.Text, Mode=OneWay}" />
+                    <c:SliderRow
+                        Header="sound.ControllerMicrophone"
+                        Setting="{x:Bind Vm.Microphone.Level}"
+                        Words="{x:Bind Vm.Microphone.Text, Mode=OneWay}" />
+                    <c:Combo Header="sound.SoundOutput" Items="{x:Bind vm:SoundViewModel.Outputs}" Setting="{x:Bind Vm.Output}" />
+                </c:Card>
+                <c:Card
+                    x:Name="Check"
+                    Title="sound.SoundTest"
+                    Grid.Row="1"
+                    Glyph="&#xE9D9;"
+                    Hint="sound.MoveTheVolumeWhileTheTone">
+                    <c:WrapRow>
+                        <Button Command="{x:Bind Test.ToggleSpeaker}" Content="{x:Bind core:Loc.T(Test.SpeakerText), Mode=OneWay}" />
+                        <Button Command="{x:Bind Test.ToggleHeadphones}" Content="{x:Bind core:Loc.T(Test.HeadphonesText), Mode=OneWay}" />
+                    </c:WrapRow>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind Vm.IsBluetooth}">
+                        <Button Click="TestHaptics" Content="{c:T Key=sound.CheckTheHaptics}" />
+                        <c:Badge />
+                        <c:Hint Keys="sound.LeftRightThenBoth" />
+                    </StackPanel>
+                    <c:WrapRow>
+                        <Button Command="{x:Bind Test.ToggleMicrophone}" Content="{x:Bind core:Loc.T(Test.MicrophoneText), Mode=OneWay}" />
+                        <Button Command="{x:Bind Test.PlayRecording}" Content="{c:T Key=sound.PlayTheRecording}" />
+                    </c:WrapRow>
+                    <c:SpectrumBars x:Name="Bars" />
+                    <TextBlock Style="{StaticResource NoteStyle}" Text="{x:Bind core:Loc.T(Test.Status), Mode=OneWay}" />
+                </c:Card>
+            </Grid>
+            <Grid x:Name="RightSide" RowDefinitions="Auto,Auto,*" RowSpacing="12">
+                <c:Card
+                    x:Name="OverBluetooth"
+                    Title="sound.SoundOverBluetooth"
+                    Glyph="&#xE702;"
+                    Hint="sound.WindowsCannotDoThisItself, sound.AsSeparateDevices"
+                    IsExperimental="True">
+                    <c:Toggle Header="sound.PlayTheSoundOfThePc" Setting="{x:Bind Vm.PcSound}" />
+                    <c:Combo x:Name="Source" Header="sound.TakeTheSoundFrom" Visibility="Collapsed" />
+                    <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=sound.BluetoothQuality}" />
+                </c:Card>
+                <c:Card x:Name="RightNow" Title="common.RightNow" Grid.Row="1" Glyph="&#xE7F6;">
+                    <c:InfoTable x:Name="State" />
+                    <Button Click="OpenSoundSettings" Content="{c:T Key=sound.WindowsSoundSettings}" Visibility="{x:Bind HasSettings}" />
+                </c:Card>
+                <c:Card x:Name="Mute" Title="sound.Microphone" Grid.Row="2" Glyph="&#xE720;">
+                    <c:Toggle Header="sound.TheMuteButtonMutesTheMicrophone" Setting="{x:Bind Vm.MuteButton}" />
+                    <c:Combo
+                        Header="sound.LightWhenThisIsOff"
+                        Items="{x:Bind vm:SoundViewModel.MuteLeds}"
+                        Setting="{x:Bind Vm.MuteLight}" />
+                </c:Card>
+            </Grid>
+        </c:Columns>
+    </StackPanel>
+</c:DevicePage>

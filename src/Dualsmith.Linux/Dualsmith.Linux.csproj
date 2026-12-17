@@ -1,0 +1,93 @@
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<Project Sdk="Uno.Sdk/7.0.22">
+  <!-- The Linux app: shares pages and controls with the Windows app through Uno Platform. This folder contains the
+       Linux-specific code. It also compiles on Windows, but can only run and be published on Linux. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-desktop</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UnoSingleProject>true</UnoSingleProject>
+    <UnoFeatures>Skia;</UnoFeatures>
+    <RootNamespace>Dualsmith</RootNamespace>
+    <AssemblyName>Dualsmith</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <PublishAot>true</PublishAot>
+    <!-- The published app. -->
+    <PublishDir>$(ArtifactsPath)/app/linux/</PublishDir>
+    <IsUnoHead>true</IsUnoHead>
+    <!-- The assets are final, so Uno does not need to resize them. -->
+    <EnableDefaultUnoImageItems>false</EnableDefaultUnoImageItems>
+    <!-- The app has its own fonts. -->
+    <UnoDefaultFont>None</UnoDefaultFont>
+    <!-- Uno0001: some properties are not implemented in Uno. The pages do not depend on them. -->
+    <NoWarn>$(NoWarn);NU1507;NETSDK1201;PRI257;Uno0001</NoWarn>
+    <Shared>..\Dualsmith.Windows\</Shared>
+  </PropertyGroup>
+
+  <!-- Debug symbols are not shipped. They stay in out/bin. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+    <AllowedReferenceRelatedFileExtensions>.none</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dualsmith.Core\Dualsmith.Core.csproj" />
+    <!-- Already a dependency of Uno. Used to access desktop services. -->
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
+    <!-- The Uno icon font is not needed. -->
+    <PackageReference Include="Uno.Fonts.Fluent" Version="2.9.4" ExcludeAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Uno has a type with the same name. -->
+    <Using Include="Dualsmith.Controls.Card" Alias="Card" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Uno resolves x:Bind paths by name, so these properties must not be trimmed. -->
+    <TrimmerRootAssembly Include="Dualsmith" />
+    <TrimmerRootAssembly Include="Dualsmith.Core" />
+  </ItemGroup>
+
+  <!-- Shared with the Windows app. Excluded files have a counterpart with the same name in this folder, or are only
+       needed on Windows. -->
+  <ItemGroup>
+    <ApplicationDefinition Include="$(Shared)App.xaml" Link="App.xaml" />
+    <Page Include="$(Shared)MainWindow.xaml" Link="MainWindow.xaml" />
+    <Page Include="$(Shared)Views\*.xaml" Link="Views\%(Filename).xaml" />
+    <Page Include="$(Shared)Styles\*.xaml" Link="Styles\%(Filename).xaml" />
+    <Page Include="$(Shared)Tray\*.xaml" Link="Tray\%(Filename).xaml" />
+    <Page Include="$(Shared)Controls\*.xaml" Exclude="$(Shared)Controls\DriverInstallPanel.xaml;$(Shared)Controls\EmulationSetup.xaml" Link="Controls\%(Filename).xaml" />
+
+    <Compile Include="$(Shared)MainWindow*.cs;$(Shared)Screens.cs" Link="%(Filename).cs" />
+    <Compile Include="$(Shared)Views\*.cs" Link="Views\%(Filename).cs" />
+    <Compile Include="$(Shared)Shell\PageSigns.cs" Link="Shell\PageSigns.cs" />
+    <Compile Include="$(Shared)Tray\NoticeCard.xaml.cs;$(Shared)Tray\NoticeCards.cs;$(Shared)Tray\PopupCard.xaml.cs;$(Shared)Tray\PopupView.xaml.cs" Link="Tray\%(Filename).cs" />
+    <Compile Include="$(Shared)Controls\*.cs" Exclude="$(Shared)Controls\Camera.cs;$(Shared)Controls\CompositionSurface.cs;$(Shared)Controls\DataFile.cs;$(Shared)Controls\DriverInstallPanel.xaml.cs;$(Shared)Controls\EmulationSetup.xaml.cs;$(Shared)Controls\PadCanvas.cs;$(Shared)Controls\PageLight.cs;$(Shared)Controls\Sheet.cs;$(Shared)Controls\SideList.cs;$(Shared)Controls\WindowBackdrop.cs" Link="Controls\%(Filename).cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The udev rules that give the user access to the controller. Installed by the app with the consent of the user.
+         -->
+    <None Remove="System\*" />
+    <EmbeddedResource Include="System\*" LogicalName="%(Filename)%(Extension)" />
+    <Content Include="..\..\design\menu-icons\*.svg" Link="Assets\Nav\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(Shared)Assets\Icons.ttf;$(Shared)Assets\*.ico" Link="Assets\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(Shared)Assets\Fonts\*.ttc" Link="Assets\Fonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(Shared)Assets\Square150x150Logo.scale-200.png" Link="Assets\Square150x150Logo.scale-200.png" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The window icon, without the margins of the Windows tiles. -->
+    <Content Include="..\..\design\icon-256.png" Link="Assets\WindowIcon.png" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Static pictures of the controller. -->
+    <Content Include="..\Dualsmith.Core\Assets\Pad\*.png" Link="Assets\Pad\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The notification sounds. -->
+    <Content Include="..\Dualsmith.Core\Assets\Sounds\*.wav" Link="Assets\Sounds\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\LICENSE" Link="licenses\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\ADDITIONAL-TERMS" Link="licenses\ADDITIONAL-TERMS.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Excludes the licences of components that only the Windows app uses. Opus is provided by the distribution. -->
+    <Content Include="..\..\licenses\third-party\*;..\..\licenses\third-party\linux\*" Exclude="..\..\licenses\third-party\opus.md;..\..\licenses\third-party\windows-app-sdk.md" Link="licenses\third-party\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

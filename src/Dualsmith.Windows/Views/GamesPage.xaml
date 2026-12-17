@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<c:DevicePage
+    x:Class="Dualsmith.Views.GamesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls">
+    <StackPanel Spacing="12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=games.WhatItDoes}" />
+            <c:Hint
+                Grid.Column="1"
+                VerticalAlignment="Top"
+                Keys="games.StartNote, games.WhatIsShared" />
+        </Grid>
+        <InfoBar x:Name="Told" Visibility="Collapsed" />
+        <c:Columns MinColumnWidth="300" Weights="1, 2.2">
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="12">
+                    <ListView
+                        x:Name="Profiles"
+                        Margin="-8,0"
+                        AutomationProperties.Name="{c:T Key=games.Title}"
+                        SelectionChanged="Choose"
+                        SelectionMode="Single" />
+                    <DropDownButton
+                        x:Name="Add"
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="{c:T Key=games.Add}"
+                        Style="{StaticResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="14" Glyph="&#xE710;" />
+                            <TextBlock Style="{StaticResource WordsStyle}" Text="{c:T Key=games.Add}" />
+                        </StackPanel>
+                    </DropDownButton>
+                </StackPanel>
+            </Border>
+            <!--  Sized to its content, regardless of the length of the list.  -->
+            <Border x:Name="Details" VerticalAlignment="Top" Style="{StaticResource CardStyle}" />
+        </c:Columns>
+    </StackPanel>
+</c:DevicePage>

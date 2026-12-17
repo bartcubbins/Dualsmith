@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Controls.EmulationPicker"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:vm="using:Dualsmith.ViewModels"
+    IsTabStop="False">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Choice" x:DataType="vm:EmulationChoice">
+            <ToggleButton
+                Padding="2,6"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                AutomationProperties.Name="{x:Bind c:EmulationPicker.GetName(Target)}"
+                Click="Choose"
+                FontSize="12"
+                IsEnabled="{x:Bind c:EmulationSetup.CanChoose(Target)}">
+                <StackPanel>
+                    <TextBlock HorizontalTextAlignment="Center" Text="{x:Bind c:EmulationPicker.GetName(Target)}" />
+                    <TextBlock
+                        c:BoundText.Text="{x:Bind c:EmulationSetup.GetBlockReason(Target)}"
+                        FontSize="11"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        HorizontalTextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </ToggleButton>
+        </DataTemplate>
+    </UserControl.Resources>
+    <StackPanel Spacing="6">
+        <Grid
+            x:Name="Choices"
+            ColumnDefinitions="*,*"
+            ColumnSpacing="4"
+            RowDefinitions="*,*"
+            RowSpacing="4" />
+        <TextBlock c:BoundText.Text="{x:Bind Vm.Error, Mode=OneWay}" Style="{StaticResource NoteStyle}" />
+    </StackPanel>
+</UserControl>

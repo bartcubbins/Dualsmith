@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Tray.NoticeCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    IsTabStop="False">
+    <Grid
+        MinHeight="120"
+        Background="Transparent"
+        PointerCaptureLost="OnPointerCaptureLost"
+        PointerEntered="OnPointerEntered"
+        PointerExited="OnPointerExited"
+        PointerMoved="OnPointerMoved"
+        PointerPressed="OnPointerPressed"
+        PointerReleased="OnPointerReleased"
+        PointerWheelChanged="OnPointerWheelChanged">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="148" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+
+        <!--  The glow of the light bar behind the controller, clipped by the window.  -->
+        <Canvas Margin="0,8,0,0" VerticalAlignment="Center">
+            <Ellipse
+                x:Name="LeftGlow"
+                Canvas.Left="-14"
+                Canvas.Top="-98"
+                Width="140"
+                Height="140" />
+            <Ellipse
+                x:Name="RightGlow"
+                Canvas.Left="32"
+                Canvas.Top="-98"
+                Width="140"
+                Height="140" />
+        </Canvas>
+        <Border
+            x:Name="Pad"
+            Width="126"
+            Height="84"
+            Margin="16,20,6,16"
+            VerticalAlignment="Center"
+            IsHitTestVisible="False" />
+
+        <StackPanel
+            Grid.Column="1"
+            Margin="8,22,24,22"
+            VerticalAlignment="Center"
+            Spacing="2">
+            <TextBlock
+                x:Name="Heading"
+                Margin="0,0,20,0"
+                FontSize="15"
+                FontWeight="SemiBold"
+                TextWrapping="Wrap" />
+            <TextBlock x:Name="More" Style="{StaticResource NoteStyle}" />
+            <Grid
+                x:Name="Charge"
+                Margin="0,4,0,0"
+                ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <!--  Moved down by one pixel to centre it on the digits and the bar instead of the text line.  -->
+                <c:ChargeSign
+                    x:Name="ChargeSign"
+                    Margin="0,1,0,-1"
+                    Size="18" />
+                <ProgressBar x:Name="ChargeBar" Grid.Column="1" VerticalAlignment="Center" />
+                <TextBlock
+                    x:Name="ChargeText"
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    FontSize="13"
+                    FontWeight="SemiBold" />
+            </Grid>
+        </StackPanel>
+
+        <Button
+            x:Name="CloseButton"
+            Grid.Column="1"
+            Width="28"
+            Height="28"
+            Margin="0,8,8,0"
+            Padding="0"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            AllowFocusOnInteraction="False"
+            AutomationProperties.Name="{c:T Key=app.Close}"
+            Background="Transparent"
+            BorderThickness="0"
+            Click="OnClose"
+            Opacity="0">
+            <FontIcon FontSize="10" Glyph="&#xE711;" />
+        </Button>
+    </Grid>
+</UserControl>

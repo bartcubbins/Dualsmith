@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>  -->
+<!--  SPDX-License-Identifier: GPL-3.0-only  -->
+<UserControl
+    x:Class="Dualsmith.Views.TriggerCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Dualsmith.Controls"
+    xmlns:vm="using:Dualsmith.ViewModels"
+    IsTabStop="False">
+    <c:Card x:Name="All">
+        <c:Columns ColumnSpacing="24" MinColumnWidth="190">
+            <StackPanel Spacing="12">
+                <c:ResponseGraph x:Name="Graph" />
+                <TextBlock Style="{StaticResource NoteStyle}" Text="{x:Bind Vm.Travel, Mode=OneWay}" />
+            </StackPanel>
+            <StackPanel Spacing="12">
+                <c:SliderRow
+                    Format="0%"
+                    Header="calibration.DeadZone"
+                    Setting="{x:Bind Vm.Deadzone}"
+                    To="0.5" />
+                <c:SliderRow
+                    Format="0%"
+                    From="0.2"
+                    Header="calibration.FullPressAt"
+                    Setting="{x:Bind Vm.OuterDeadzone}" />
+                <c:SliderRow
+                    From="1"
+                    Header="calibration.CurveStrength"
+                    Setting="{x:Bind Vm.CurveStrength}"
+                    Step="0.1"
+                    To="4" />
+                <c:Choice
+                    Header="calibration.ResponseCurve"
+                    Items="{x:Bind vm:StickViewModel.Curves}"
+                    Setting="{x:Bind Vm.Curve}" />
+            </StackPanel>
+        </c:Columns>
+    </c:Card>
+</UserControl>

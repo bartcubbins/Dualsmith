@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <!-- Access to the local network requires a separate permission since Android 17. -->
+  <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+  <!-- For the optional controller notifications, which keep the connection open. -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+  <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+  <!-- Only for scanning the QR code of the PC. Requested when the scanner is opened. -->
+  <uses-permission android:name="android.permission.CAMERA" />
+  <!-- The app is not distributed through a store, so it installs its own updates with the consent of the user. -->
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+  <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+  <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+</manifest>

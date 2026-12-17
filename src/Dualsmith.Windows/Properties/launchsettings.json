@@ -1,0 +1,14 @@
+{
+  "profiles": {
+    "Dualsmith": {
+      "commandName": "Project",
+      "commandLineArgs": "--window",
+      "nativeDebugging": false,
+      "hotReloadEnabled": true
+    },
+    "Dualsmith (background process)": {
+      "commandName": "Project",
+      "nativeDebugging": false
+    }
+  }
+}

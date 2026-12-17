@@ -1,0 +1,18 @@
+// What Microsoft.Windows.CsWin32 makes C# code for: drawing the 3D model, reading the colors of the screen, pushing a notification away.
+D3D11CreateDevice
+D3D11_SDK_VERSION
+D3D11_CLEAR_FLAG
+ID3D11Device
+ID3D11DeviceContext
+ID3D11Texture2D
+CreateDXGIFactory1
+IDXGIFactory1
+IDXGIAdapter1
+IDXGIDevice
+IDXGIOutput1
+IDXGIOutputDuplication
+ID3D11ShaderResourceView
+MonitorFromWindow
+GetForegroundWindow
+GetCursorPos
+GetPointerInfo
