@@ -4,6 +4,7 @@
 using System.ComponentModel;
 using System.Security.Cryptography;
 using Dualsmith.Platform;
+using Dualsmith.ViewModels;
 using Xunit;
 
 namespace Dualsmith.Tests;
@@ -44,6 +45,17 @@ public class DriverInstallerTests
         await installer.Install();
         Assert.Equal([InstallStep.Downloading, InstallStep.Installing, InstallStep.Done], steps);
         Assert.Equal(1, _runs);
+    }
+
+    /// <summary>The user removed HidHide, but it keeps running until Windows restarts.</summary>
+    [Fact]
+    public void RemovedDriverIsNotInstalled()
+    {
+        const string error = "emulation.HidHideWaitsForRestart";
+        var drivers = new DriversViewModel(Installer(() => 0), true, Installer(() => 0), error, []);
+
+        Assert.Equal((false, error), (drivers.CanHide, drivers.HidingNote));
+        Assert.Equal((false, true), (drivers.All[1].IsInstalled, drivers.All[1].WaitsForRestart));
     }
 
     [Fact]

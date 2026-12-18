@@ -907,6 +907,7 @@
   "emulation.IfPressesAreDoubledInA": "HidHide не встановлено. Встановіть його нижче, і тут з'явиться перемикач, який ховає справжній геймпад.",
   "emulation.CouldNotTakeTheInput": "Не вдалося приховати справжній геймпад: його тримає інша програма.",
   "emulation.HidHideIsNotInstalled": "HidHide не встановлено",
+  "emulation.HidHideWaitsForRestart": "HidHide видалено, але він ще працює до перезавантаження комп'ютера.",
   "emulation.NoAccessToHidHideRunAs": "Немає доступу до HidHide (запустіть від імені адміністратора)",
   "emulation.HidHideIsUnavailableCode": "HidHide недоступний (код {0})",
   "emulation.CouldNotAddTheDeviceTo": "Не вдалося додати пристрій до HidHide (код {0})",

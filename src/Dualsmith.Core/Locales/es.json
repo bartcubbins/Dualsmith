@@ -907,6 +907,7 @@
   "emulation.IfPressesAreDoubledInA": "HidHide no está instalado. Instálalo más abajo y aquí aparecerá un interruptor para ocultar el mando real.",
   "emulation.CouldNotTakeTheInput": "No se pudo ocultar el mando real: otro programa lo está usando.",
   "emulation.HidHideIsNotInstalled": "HidHide no está instalado",
+  "emulation.HidHideWaitsForRestart": "HidHide se ha eliminado, pero sigue funcionando hasta que reinicies el equipo.",
   "emulation.NoAccessToHidHideRunAs": "Sin acceso a HidHide (abre como administrador)",
   "emulation.HidHideIsUnavailableCode": "HidHide no está disponible (código {0})",
   "emulation.CouldNotAddTheDeviceTo": "No se pudo añadir el dispositivo a HidHide (código {0})",

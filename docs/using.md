@@ -44,7 +44,7 @@ Only emulation on Windows needs them. The Emulation page installs and removes th
 The app does not touch games: it reads and changes nothing in their memory. Still, the anti-cheat of an online game may refuse a virtual controller, and turbo or keys on the controller may be against the rules of the game. Check them first, or leave the emulation off there.
 
 - [USBip](https://github.com/vadimgrn/usbip-win2/releases) 0.9.8.1 makes the virtual controller. While it is installed, all USB devices disconnect for a short time, so finish copying files and calls first. Blue screens have been reported with this version, the confirmed cause is in a mode that the app does not use.
-- [HidHide](https://github.com/nefarius/HidHide/releases) hides the real controller, so that a game does not see two. Always use it with the virtual wired DualSense, and turn it on before you start Steam and the game. If a controller stays invisible to games after you have removed the app from the Microsoft Store, remove it from the list in **HidHide Configuration Client**.
+- [HidHide](https://github.com/nefarius/HidHide/releases) hides the real controller, so that a game does not see two. Always use it with the virtual wired DualSense, and turn it on before you start Steam and the game. After you have removed it, it keeps running until you restart the computer. If a controller stays invisible to games after you have removed the app from the Microsoft Store, remove it from the list in **HidHide Configuration Client**.
 
 ## Calibration inside the controller
 

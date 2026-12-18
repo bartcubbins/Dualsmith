@@ -907,6 +907,7 @@
   "emulation.IfPressesAreDoubledInA": "HidHide nie jest zainstalowany. Zainstaluj go poniżej, a pojawi się tu przełącznik ukrywania prawdziwego kontrolera.",
   "emulation.CouldNotTakeTheInput": "Nie udało się ukryć prawdziwego kontrolera: używa go inny program.",
   "emulation.HidHideIsNotInstalled": "HidHide nie jest zainstalowany",
+  "emulation.HidHideWaitsForRestart": "HidHide został usunięty, ale działa do ponownego uruchomienia komputera.",
   "emulation.NoAccessToHidHideRunAs": "Brak dostępu do HidHide (uruchom jako administrator)",
   "emulation.HidHideIsUnavailableCode": "HidHide jest niedostępny (kod {0})",
   "emulation.CouldNotAddTheDeviceTo": "Nie udało się dodać urządzenia do HidHide (kod {0})",

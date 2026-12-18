@@ -23,7 +23,7 @@ public sealed partial class EmulationSetup : UserControl
     {
         InitializeComponent();
         var state = (DataTemplate)Resources["DriverState"];
-        foreach (var driver in Drivers.All)
+        foreach (var driver in Drivers.All.Where(d => !d.WaitsForRestart))
         {
             DriverLine.Children.Add(Repeater.CreateElement(state, driver));
         }

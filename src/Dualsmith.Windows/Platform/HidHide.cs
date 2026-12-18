@@ -47,8 +47,15 @@ public sealed class HidHide : IPadHiding
             return false;
         }
 
-        error = "";
-        return true;
+        error = IsRemoved() ? "emulation.HidHideWaitsForRestart" : "";
+        return error == "";
+    }
+
+    // A removed driver keeps running until Windows restarts, but its package is gone at once.
+    private static bool IsRemoved()
+    {
+        var packages = Path.Combine(Environment.SystemDirectory, @"DriverStore\FileRepository");
+        return !Directory.EnumerateDirectories(packages, "hidhide.inf_*").Any();
     }
 
     // Returns null if the driver does not respond. This is different from an empty list: writing that back would remove

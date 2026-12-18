@@ -31,12 +31,13 @@ public partial class SameFeaturesTests
         "emulation.DownloadingTheDriver", "emulation.DriverCanBeNewer", "emulation.DriverIsOlder",
         "emulation.DriverIsTested", "emulation.DriverIsUntested", "emulation.DriverPage", "emulation.Drivers",
         "emulation.HidesTheRealController", "emulation.MakesTheVirtualController",
-        "emulation.HidHideIsNotInstalled", "emulation.IfPressesAreDoubledInA", "emulation.Install",
+        "emulation.HidHideIsNotInstalled", "emulation.HidHideWaitsForRestart", "emulation.IfPressesAreDoubledInA",
+        "emulation.Install",
         "emulation.InstallingTheDriver", "emulation.InstallTheDriver", "emulation.InstallTheDriverQuestion",
         "emulation.ManageDrivers", "emulation.OtherProgramsMayUseTheDriver", "emulation.Remove",
         "emulation.RemoveTheDriver", "emulation.RemoveTheDriverQuestion", "emulation.RemovingTheDriver",
-        "emulation.SaveYourWorkFirst", "emulation.StoreNote", "emulation.TheOfficialInstallerIsDownloaded",
-        "emulation.TheUsbDriverIsNotInstalled",
+        "emulation.RestartWindowsToFinishRemoval", "emulation.SaveYourWorkFirst", "emulation.StoreNote",
+        "emulation.TheOfficialInstallerIsDownloaded", "emulation.TheUsbDriverIsNotInstalled",
         "emulation.UsbStopsForAMoment",
 
         // Linux renders the model with OpenGL.

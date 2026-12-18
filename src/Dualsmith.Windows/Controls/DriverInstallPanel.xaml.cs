@@ -49,7 +49,8 @@ public sealed partial class DriverInstallPanel : UserControl
 
             var package = value.Installer.Package;
             Action.Content = value.IsInstalled ? Loc.F("emulation.RemoveTheDriver", value.Name) : value.InstallText;
-            Source.Visibility = VisibleIf.Not(value.IsInstalled);
+            Action.Visibility = VisibleIf.Not(value.WaitsForRestart);
+            Source.Visibility = VisibleIf.Not(value.IsInstalled || value.WaitsForRestart);
             Address.Text = package.Url;
             Link.NavigateUri = new Uri(package.Url);
             Checksum.Text = $"MD5 {package.Md5}";
@@ -122,6 +123,7 @@ public sealed partial class DriverInstallPanel : UserControl
         Progress.Visibility = installer.IsBusy ? Visibility.Visible : Visibility.Collapsed;
         BoundText.SetText(State, installer.Step switch
         {
+            _ when driver.WaitsForRestart => "emulation.RestartWindowsToFinishRemoval",
             InstallStep.Downloading => "emulation.DownloadingTheDriver",
             InstallStep.Installing => "emulation.InstallingTheDriver",
             InstallStep.Removing => "emulation.RemovingTheDriver",

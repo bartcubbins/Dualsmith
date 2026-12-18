@@ -10,6 +10,7 @@ namespace Dualsmith.ViewModels;
 /// <param name="Note">Information shown before the installation, or empty.</param>
 /// <param name="Warning">Warning that has to be accepted before installing or uninstalling, or empty.</param>
 /// <param name="Version">Version of the installed driver, null if unknown.</param>
+/// <param name="WaitsForRestart">Removed, but still running until Windows restarts.</param>
 public sealed record DriverRow(
     DriverInstaller Installer,
     string Purpose,
@@ -17,7 +18,8 @@ public sealed record DriverRow(
     bool IsExperimental = false,
     string Note = "",
     string Warning = "",
-    Version? Version = null)
+    Version? Version = null,
+    bool WaitsForRestart = false)
 {
     public string Name => Installer.Package.Name;
     public string InstallText => Loc.F("emulation.InstallTheDriver", Name);
@@ -58,7 +60,7 @@ public sealed class DriversViewModel : ObservableObject
         IReadOnlyList<DriverRemoval.Entry> programs,
         bool isStore = false)
     {
-        const string missing = "emulation.HidHideIsNotInstalled";
+        const string missing = "emulation.HidHideIsNotInstalled", removed = "emulation.HidHideWaitsForRestart";
         CanHide = hidingError == "";
         CanManage = !isStore;
 
@@ -94,8 +96,9 @@ public sealed class DriversViewModel : ObservableObject
             new(
                 hiding,
                 "emulation.HidesTheRealController",
-                Is(hiding, hidingError != missing),
-                Version: GetVersion(hiding)),
+                Is(hiding, hidingError is not (missing or removed)),
+                Version: GetVersion(hiding),
+                WaitsForRestart: hidingError == removed),
         ];
     }
 

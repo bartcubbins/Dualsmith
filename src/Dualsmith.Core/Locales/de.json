@@ -907,6 +907,7 @@
   "emulation.IfPressesAreDoubledInA": "HidHide ist nicht installiert. Installieren Sie es unten, dann erscheint hier ein Schalter zum Verbergen des echten Controllers.",
   "emulation.CouldNotTakeTheInput": "Der echte Controller ließ sich nicht verbergen: Ein anderes Programm belegt ihn.",
   "emulation.HidHideIsNotInstalled": "HidHide ist nicht installiert",
+  "emulation.HidHideWaitsForRestart": "HidHide wurde entfernt, läuft aber noch bis zum Neustart des Computers.",
   "emulation.NoAccessToHidHideRunAs": "Kein Zugriff auf HidHide (als Administrator starten)",
   "emulation.HidHideIsUnavailableCode": "HidHide ist nicht verfügbar (Code {0})",
   "emulation.CouldNotAddTheDeviceTo": "Gerät konnte nicht zu HidHide hinzugefügt werden (Code {0})",

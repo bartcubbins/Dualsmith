@@ -907,6 +907,7 @@
   "emulation.IfPressesAreDoubledInA": "HidHide n'est pas installé. Installez-le ci-dessous, et un interrupteur pour masquer la vraie manette apparaîtra ici.",
   "emulation.CouldNotTakeTheInput": "Impossible de masquer la vraie manette : un autre programme l'occupe.",
   "emulation.HidHideIsNotInstalled": "HidHide n'est pas installé",
+  "emulation.HidHideWaitsForRestart": "HidHide a été supprimé, mais il fonctionne encore jusqu'au redémarrage de l'ordinateur.",
   "emulation.NoAccessToHidHideRunAs": "Pas d'accès à HidHide (lancez en administrateur)",
   "emulation.HidHideIsUnavailableCode": "HidHide n'est pas disponible (code {0})",
   "emulation.CouldNotAddTheDeviceTo": "Impossible d'ajouter le périphérique à HidHide (code {0})",
