@@ -113,6 +113,15 @@ public class PaintTests
     }
 
     [Fact]
+    public void RandomCenterIsNotAlwaysBlack()
+    {
+        var random = new Random(1);
+        var dark = Enumerable.Range(0, 300).Count(_ => PadSkin.Rgb(PaintMixer.Mix(random).Center).Length() < 0.3f);
+
+        Assert.InRange(dark, 30, 150);
+    }
+
+    [Fact]
     public void RemovedSkinFallsBack()
     {
         var vm = Create();

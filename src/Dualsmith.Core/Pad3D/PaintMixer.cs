@@ -31,9 +31,17 @@ public static class PaintMixer
         var isDark = finish == PadFinish.Fade ? random.Next(3) > 0 : random.Next(8) == 0;
         var shell = isDark ? FromHsv(hue, 0.2f, 0.09f) : FromHsv(hue, Any(0.45f, 0.95f), Any(0.65f, 1));
 
-        var center = FromHsv(hue, Any(0, 0.45f), Any(0.1f, 0.17f));
-        // Darker than the centre or the shell, so that the light symbols stay readable.
-        var keys = isDark || random.Next(2) == 0 ? center : FromHsv(hue, 0.75f, 0.4f);
+        var black = FromHsv(hue, Any(0, 0.45f), Any(0.1f, 0.17f));
+        // Black, a deep shade of the shell, a matching colour or nearly white.
+        var center = random.Next(4) switch
+        {
+            0 => black,
+            1 => FromHsv(hue, Any(0.6f, 0.9f), Any(0.3f, 0.45f)),
+            2 => PadSkin.UsesSecond(finish) ? second : Neighbor(shell),
+            _ => FromHsv(hue, Any(0, 0.12f), Any(0.85f, 0.95f))
+        };
+        // Always dark, so that the light symbols stay readable.
+        var keys = isDark || random.Next(2) == 0 ? black : FromHsv(hue, 0.75f, 0.4f);
         var ink = FromHsv(isDark ? other : hue, Any(0.1f, 0.45f), 1);
 
         return new PadSkin("", "", shell, center, keys, ink, false, finish, PadSkin.UsesSecond(finish) ? second : 0)
