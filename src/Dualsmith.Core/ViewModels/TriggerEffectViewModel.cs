@@ -84,6 +84,9 @@ public sealed class TriggerEffectViewModel : SettingsGroup
         }
     }
 
+    /// <summary>Force along the travel, both 0..1.</summary>
+    public (double Travel, double Force)[] Shape => TriggerShape.GetLine(_e);
+
     public string Bytes => Convert.ToHexString(_e.RawBytes);
 
     /// <summary>Ignored until the user has entered all eleven bytes.</summary>

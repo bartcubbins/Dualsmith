@@ -164,8 +164,8 @@
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{c:T Key=common.AdaptiveTriggers}" />
                             <!--  "Stop everything" resets the effects.  -->
                             <c:Columns MinColumnWidth="180">
-                                <c:TriggerEffectEditor Effect="{x:Bind Vm.LeftTrigger, Mode=OneWay}" />
-                                <c:TriggerEffectEditor Effect="{x:Bind Vm.RightTrigger, Mode=OneWay}" />
+                                <c:TriggerEffectEditor x:Name="LeftEffect" Effect="{x:Bind Vm.LeftTrigger, Mode=OneWay}" />
+                                <c:TriggerEffectEditor x:Name="RightEffect" Effect="{x:Bind Vm.RightTrigger, Mode=OneWay}" />
                             </c:Columns>
                         </StackPanel>
                     </c:Columns>

@@ -101,6 +101,8 @@ public sealed partial class TesterFree : UserControl
             Vm.Turn.Value == ModelTurn.Stick ? PadOrbit.FromStick(s.LeftX, s.LeftY) : default);
         L2.Value = s.L2 / 255.0;
         R2.Value = s.R2 / 255.0;
+        LeftEffect.Update(L2.Value);
+        RightEffect.Update(R2.Value);
         LeftStick.Update(Vm.Left(s), gate: Vm.LeftGate);
         RightStick.Update(Vm.Right(s), gate: Vm.RightGate);
     }

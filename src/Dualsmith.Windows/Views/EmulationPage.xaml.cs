@@ -114,4 +114,10 @@ public sealed partial class EmulationPage : DevicePage
         Gyro.Update();
         Map.Update(s, AppServices.GetSkin(Context));
     }
+
+    protected internal override void OnSmoothFrame(InputState s)
+    {
+        LeftEffect.Update(s.L2 / 255.0);
+        RightEffect.Update(s.R2 / 255.0);
+    }
 }

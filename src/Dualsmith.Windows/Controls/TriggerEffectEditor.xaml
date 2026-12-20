@@ -21,6 +21,7 @@
     </UserControl.Resources>
     <StackPanel Spacing="12">
         <ComboBox x:Name="Kind" HorizontalAlignment="Stretch" />
+        <c:TriggerGraph x:Name="Graph" ToolTipService.ToolTip="{c:T Key=triggers.AboutTheGraph}" />
         <StackPanel x:Name="Parameters" c:Repeater.Template="{StaticResource Parameter}" Spacing="12" />
         <TextBox
             x:Name="Bytes"

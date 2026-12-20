@@ -48,6 +48,45 @@ public class TriggerEffectViewModelTests
         vm.SetBytes("21 00 01 02 03 04 05 06 07 08 09");
         Assert.Equal((1, (byte)0x21, "2100010203040506070809"), (changes, e.RawBytes[0], vm.Bytes));
     }
+
+    [Fact]
+    public void ShapeFollowsTheReport()
+    {
+        // The controller does not accept a start below 2.
+        var weapon = new TriggerEffect { Type = TriggerEffectType.Weapon, Start = 0, End = 5, Strength = 4 };
+        Assert.Equal([(0, 0), (0.2, 0), (0.2, 0.5), (0.5, 0.5), (0.5, 0), (1, 0)], GetShape(weapon));
+
+        var raw = new TriggerEffect { Type = TriggerEffectType.Raw };
+        Assert.Empty(GetShape(raw));
+        weapon.Write(raw.RawBytes);
+        Assert.Equal(GetShape(weapon), GetShape(raw));
+
+        static IEnumerable<(double, double)> GetShape(TriggerEffect e) =>
+            new TriggerEffectViewModel("L2", e, () => { }).Shape
+                .Select(p => (Math.Round(p.Travel, 3), Math.Round(p.Force, 3)))
+                .Distinct();
+    }
+
+    [Theory]
+    [InlineData(TriggerEffectType.Feedback)]
+    [InlineData(TriggerEffectType.SlopeFeedback)]
+    [InlineData(TriggerEffectType.Bow)]
+    [InlineData(TriggerEffectType.Galloping)]
+    [InlineData(TriggerEffectType.Vibration)]
+    [InlineData(TriggerEffectType.Machine)]
+    public void ShapeFitsTheChart(TriggerEffectType type)
+    {
+        for (var start = 0; start < 10; start++)
+        {
+            var effect = new TriggerEffect { Type = type, Start = start, End = 9, Frequency = 255 };
+            var shape = new TriggerEffectViewModel("L2", effect, () => { }).Shape;
+            Assert.Equal((0, 1), (shape[0].Travel, shape[^1].Travel));
+            Assert.All(shape, p => Assert.True(p.Travel is >= 0 and <= 1 && p.Force is >= 0 and <= 1));
+            Assert.Contains(shape, p => p.Force > 0.5);
+            // Never goes back.
+            Assert.All(shape.Zip(shape.Skip(1)), p => Assert.True(p.Second.Travel > p.First.Travel - 1e-9));
+        }
+    }
 }
 
 public class EmulationViewModelTests

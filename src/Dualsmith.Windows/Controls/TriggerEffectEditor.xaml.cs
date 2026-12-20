@@ -26,7 +26,20 @@ public sealed partial class TriggerEffectEditor : UserControl
             all.Children[0] = Kind = list;
             Pick.Bind(list, TriggerEffectViewModel.Types, value.Type);
             Ui.Bind(value.Type, nameof(value.Type.Value), () => Show(value));
+            Ui.Bind(value, nameof(value.Shape), () => ShowShape(value));
         }
+    }
+
+    /// <param name="pressed">How far the trigger is pressed, 0..1.</param>
+    public void Update(double pressed) => Graph.Update(pressed);
+
+    private void ShowShape(TriggerEffectViewModel effect)
+    {
+        if (effect != Effect) return;
+
+        var shape = effect.Shape;
+        Graph.Show(shape);
+        Graph.Visibility = shape.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void Show(TriggerEffectViewModel effect)

@@ -18,7 +18,7 @@ The phone as a remote has [a part of its own](#android-app).
 
 - **Lighting**: 19 effects, others while charging. Some react to buttons or tilt, some follow the music or the colours of the screen.
 - **Paint shop**: 16 ready colours for the 3D model, or your own for every part. By default the app takes the colour of your controller.
-- **Adaptive triggers**: a preset for a kind of game, or a resistance of your own. They work while an emulation is on. With the virtual wired DualSense the game can take them over.
+- **Adaptive triggers**: a preset for a kind of game, or a resistance of your own. They work while an emulation is on. With the virtual wired DualSense the game can take them over. A graph shows the force along the travel of the trigger and how far it is pressed.
 - **Calibration**: sticks, triggers and gyroscope, with dead zones and response curves. It is kept on the PC and corrects what the emulation gives to games. The sticks can also be calibrated [inside the controller](#calibration-inside-the-controller).
 
 ## In games

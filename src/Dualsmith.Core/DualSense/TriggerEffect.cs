@@ -26,10 +26,10 @@ public sealed class TriggerEffect
     public const int Length = 11;
 
     // The trigger travel is divided into zones, one bit each in the report.
-    private const int Zones = 10;
+    internal const int Zones = 10;
 
     // Effect ids of the controller.
-    private static class Mode
+    internal static class Mode
     {
         public const byte
             Off = 0x05,

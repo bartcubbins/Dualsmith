@@ -223,8 +223,8 @@
                                     Items="{x:Bind vm:EmulationViewModel.TriggerSets}"
                                     Setting="{x:Bind Vm.TriggerSetIndex}" />
                                 <c:Columns MinColumnWidth="200">
-                                    <c:TriggerEffectEditor Effect="{x:Bind Vm.LeftTrigger}" />
-                                    <c:TriggerEffectEditor Effect="{x:Bind Vm.RightTrigger}" />
+                                    <c:TriggerEffectEditor x:Name="LeftEffect" Effect="{x:Bind Vm.LeftTrigger}" />
+                                    <c:TriggerEffectEditor x:Name="RightEffect" Effect="{x:Bind Vm.RightTrigger}" />
                                 </c:Columns>
                             </StackPanel>
                         </Grid>
