@@ -119,6 +119,7 @@ public sealed record GuideTopic(string Glyph, string Title, string Text, string 
         Gyro = [new GuideClick("emulation.Gyroscope")],
         Buttons = [new GuideClick("emulation.Buttons")],
         Triggers = [new GuideClick("common.AdaptiveTriggers")],
+        Effects = [new GuideClick("emulation.EffectsFromTheGame")],
         Keys = [new GuideClick("shortcuts.Title")],
         Steps = [new GuideClick("tester.StepByStep")];
 
@@ -252,6 +253,22 @@ public sealed record GuideTopic(string Glyph, string Title, string Text, string 
                 Before = Triggers,
                 Setup = Race
             }),
+        new("\uE877", "guide.Vibration", "guide.VibrationText", "emulation",
+            new(
+                "emulation",
+                GuidePad.Still,
+                new GuideClick("emulation.EffectsFromTheGame"),
+                new GuideSlide("emulation.VibrationStrength", 0.6)) { Setup = Xbox },
+            new("emulation", GuidePad.Still, new GuidePick("emulation.TriggersAnswer", "R2"))
+            {
+                Before = Effects,
+                Setup = Xbox
+            },
+            new(
+                "emulation",
+                GuidePad.Still,
+                new GuideClick("emulation.HapticsFromTheSound"),
+                new GuideSlide("emulation.HapticsSensitivity", 0.3)) { Before = Effects, Setup = Xbox }),
         new("\uE9D5", "guide.Profiles", "guide.ProfilesText", "games",
             new("games", GuidePad.Still, new GuideClick("games.Add"), new GuideClick("games.WithoutAProgram")),
             new(

@@ -96,11 +96,14 @@ internal sealed class WindowsSound : ISoundPlatform
 {
     public Task<List<(string Id, string Name)>> Outputs() => AudioOutputs.Find();
     public IPcSound Listen(string? output, bool controllersToo) => new PcSound(output, controllersToo);
+    public IPcSound ListenTo(int process) => new ProgramSound(process);
     public Task<IMicrophone?> Record(Guid? container) => MicrophoneRecorder.Start(container);
     public Task Play(short[] samples) => MicrophoneRecorder.Play(samples);
 
     public Task<IDisposable?> PlayMelody(AudioLayer audio, AudioPath path, Guid? container) =>
         ControllerMelody.Start(audio, path, container);
+
+    public IMotorOutput? OpenMotors(Guid container) => CableMotors.Open(container);
 
     public IDisposable RaiseThreadPriority() => new SoundThread();
     public IPreciseTimer CreateTimer() => new PreciseTimer();

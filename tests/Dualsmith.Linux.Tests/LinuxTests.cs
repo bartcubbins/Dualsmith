@@ -353,4 +353,30 @@ public class LinuxTests
         Assert.Equal(124, half.Max(r => r.Right));
         Assert.Empty(BlurRegion.Create(new Rectangle(124, 12, 100, 60), radius, new Size(124, 84)));
     }
+
+    [Theory]
+    [InlineData(30, 30, true)]
+    [InlineData(30, 20, true)] // child process
+    [InlineData(30, 10, true)] // grandchild
+    [InlineData(20, 30, false)]
+    [InlineData(40, 10, false)]
+    [InlineData(0, 10, false)] // the sound server does not report the process
+    public void MatchesSoundOfChildProcesses(int process, int program, bool isPart)
+    {
+        var folder = Directory.CreateTempSubdirectory("dualsmith-processes");
+        try
+        {
+            foreach (var (id, parent) in new[] { (10, 1), (20, 10), (30, 20), (40, 1) })
+            {
+                Directory.CreateDirectory($"{folder.FullName}/{id}");
+                File.WriteAllText($"{folder.FullName}/{id}/stat", $"{id} (a (strange) name) S {parent} 1 1");
+            }
+
+            Assert.Equal(isPart, new RunningPrograms(folder.FullName).IsPartOf(process, program));
+        }
+        finally
+        {
+            folder.Delete(true);
+        }
+    }
 }

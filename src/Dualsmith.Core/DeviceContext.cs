@@ -48,6 +48,9 @@ public sealed class DeviceContext : IDisposable
     /// <summary>Null when connected by cable, because Windows plays the audio itself then.</summary>
     public BluetoothSound? Sound { get; }
 
+    // Null over Bluetooth, where Sound handles the haptics.
+    private readonly CableHaptics? _cableHaptics;
+
     private readonly IdentifyLayer _identify = new();
     private readonly FlashLayer _flash = new();
     private readonly TrackpadMouse _trackpad = new(AppPlatform.Current.Mouse);
@@ -124,6 +127,10 @@ public sealed class DeviceContext : IDisposable
                 new(start ? OrderKind.MeasureGyro : OrderKind.CancelGyro, device.Key))
         };
         Sound = device.IsBluetooth && !isShow && !_isMirror ? new BluetoothSound(device, Audio) : null;
+        if (!device.IsBluetooth && !isShow && !_isMirror && device.ContainerId is { } container)
+        {
+            _cableHaptics = new CableHaptics(device, container);
+        }
 
         _cloak = new PadCloak(profile, () => AppServices.Devices.Connections(device), AppPlatform.Current.Hiding);
         _emulation = new EmulationSwitch(device, profile, Sound, _cloak, AppPlatform.Current);
@@ -176,11 +183,19 @@ public sealed class DeviceContext : IDisposable
 
     private void ApplySound()
     {
+        var e = Profile.Emulation;
+        HapticsFeel? feel = e.HapticsFromSound ? new HapticsFeel(e.HapticsStrength, e.HapticsSensitivity) : null;
+        if (_cableHaptics != null)
+        {
+            _cableHaptics.Feel = feel;
+        }
+
         if (Sound == null) return;
 
         var a = Profile.Audio;
         Sound.Source = a.SoundSource;
         Sound.PcSound = a.PcSoundOverBluetooth;
+        Sound.Feel = feel;
     }
 
     private void Identify()
@@ -455,6 +470,7 @@ public sealed class DeviceContext : IDisposable
         AppServices.History.Save();
         _emulation.Dispose();
         Sound?.Dispose();
+        _cableHaptics?.Dispose();
         Lighting.Dispose();
         Device.RemoveLayer(Lighting);
         Device.RemoveLayer(Audio);

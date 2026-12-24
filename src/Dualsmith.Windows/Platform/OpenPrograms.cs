@@ -19,6 +19,9 @@ internal sealed class OpenPrograms : IPrograms
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out int process);
     [DllImport("user32.dll")] private static extern bool EnumWindows(WindowFound found, IntPtr data);
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindowExW(
+        IntPtr parent, IntPtr after, string type, string? title);
+
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr window);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowTextW(
@@ -35,6 +38,25 @@ internal sealed class OpenPrograms : IPrograms
 
     public FrontProgram GetForeground(IReadOnlyList<GameProfile> games) =>
         GetForegroundWindow() is var w && w != 0 ? Program(w) : default;
+
+    private static readonly string OfWindows = Environment.GetFolderPath(Environment.SpecialFolder.Windows) + @"\";
+
+    public int? InFront
+    {
+        get
+        {
+            // Store apps are hosted in a window of ApplicationFrameHost.
+            var window = GetForegroundWindow();
+            var inside = window == 0 ? 0 : FindWindowExW(window, 0, "Windows.UI.Core.CoreWindow", null);
+            GetWindowThreadProcessId(inside != 0 ? inside : window, out var id);
+
+            // Protected processes, such as some games, do not reveal their path.
+            var file = GetFile(id);
+            if (IsThisApp(file)) return null;
+
+            return file.StartsWith(OfWindows, StringComparison.OrdinalIgnoreCase) ? 0 : id;
+        }
+    }
 
     private static bool IsThisApp(string file) =>
         file.Equals(Environment.ProcessPath, StringComparison.OrdinalIgnoreCase);

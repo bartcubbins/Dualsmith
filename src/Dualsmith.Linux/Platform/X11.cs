@@ -101,6 +101,10 @@ internal static partial class X11
     public static IntPtr GetActiveWindow(IntPtr display) =>
         ReadProperty(display, XDefaultRootWindow(display), "_NET_ACTIVE_WINDOW") is [var window, ..] ? window : 0;
 
+    /// <summary>Process id as reported by the window, 0 if unknown.</summary>
+    public static int GetProcess(IntPtr display, IntPtr window) =>
+        window != 0 && ReadProperty(display, window, "_NET_WM_PID") is [var process, ..] ? (int)process : 0;
+
     /// <summary>Monitor of the active window, or the first one. Empty if there is none.</summary>
     /// <param name="display">Connection to use, because the default one belongs to the UI thread.</param>
     public static Rectangle FrontMonitor(IntPtr display)

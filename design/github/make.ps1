@@ -25,6 +25,7 @@ $ErrorActionPreference = 'Stop'
 # change of the texts.
 $rows = @(
     @{ Height = 540; Names = @('haptics') }
+    @{ Height = 269; Names = @('feel') }
     @{ Height = 344; Names = 'sound', 'phone' }
     @{ Height = 294; Names = @('tester') }
     @{ Height = 188; Names = @('wear') }
@@ -33,6 +34,7 @@ $rows = @(
     @{ Height = 355; Names = 'triggers', 'sticks' }
     @{ Height = 272; Names = @('paint') }
     @{ Height = 318; Names = @('shortcuts') }
+    @{ Height = 355; Names = 'answer', 'stream' }
     @{ Height = 281; Names = 'overlay', 'control', 'emulation' }
 )
 # How wide a picture is in README.md, by the number of tiles in its row. The same numbers are in tools/readme.html.

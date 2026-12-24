@@ -40,6 +40,54 @@ internal static partial class Wasapi
         return Prepare(pointer, flags);
     }
 
+    /// <summary>
+    /// Opens all four channels of a controller. Null if unavailable, for example if its output is configured as stereo.
+    /// </summary>
+    public static unsafe IAudioClient? OpenFourChannels(IMMDevice device)
+    {
+        const ushort channels = 4, extensible = 0xFFFE;
+        const uint convert = 0x80000000;
+        device.Activate(typeof(IAudioClient).GUID, 23, 0, out var pointer);
+        var client = Wrap<IAudioClient>(pointer);
+
+        // The channel mask must match, otherwise Windows mixes the channels.
+        client.GetMixFormat(out var usual);
+        var format = *(ExtendedFormat*)usual;
+        Marshal.FreeCoTaskMem(usual);
+        if (format.Start.Channels != channels || format.Start.Tag != extensible) return null;
+
+        format.Start = MicrophoneRecorder.Format(channels) with
+        {
+            Tag = extensible, Extra = (ushort)(sizeof(ExtendedFormat) - sizeof(MicrophoneRecorder.WaveFormat))
+        };
+        format.UsedBits = format.Start.Bits;
+        // KSDATAFORMAT_SUBTYPE_PCM
+        format.Kind = new Guid("00000001-0000-0010-8000-00AA00389B71");
+
+        // Points to the extended format.
+        client.Initialize(0, convert, 2_000_000, 0, in format.Start, 0);
+        return client;
+    }
+
+    /// <summary>Captures the audio of a process and its child processes.</summary>
+    public static async Task<IAudioClient> OpenProgram(int process)
+    {
+        var opened = new Opened();
+        ActivateLoopback(process, opened);
+        return Prepare(await opened.Client, Loopback);
+    }
+
+    private static unsafe void ActivateLoopback(int process, Opened opened)
+    {
+        const ushort blob = 65;
+        var wanted = new ProcessLoopback { IsLoopback = 1, Process = process };
+        var value = new PropertyValue { Kind = blob, Data = sizeof(ProcessLoopback), More = (nint)(&wanted) };
+
+        Marshal.ThrowExceptionForHR(ActivateAudioInterfaceAsync(
+            @"VAD\Process_Loopback", typeof(IAudioClient).GUID, in value, opened, out var operation));
+        Marshal.Release(operation);
+    }
+
     private static IAudioClient Prepare(nint pointer, uint flags)
     {
         const uint convert = 0x80000000, quality = 0x08000000;
@@ -47,6 +95,28 @@ internal static partial class Wasapi
         client.Initialize(0, flags | convert | quality, 2_000_000, 0, MicrophoneRecorder.Format(2), 0);
 
         return client;
+    }
+
+    /// <summary>Completion handler, called on a system thread.</summary>
+    [GeneratedComClass]
+    internal sealed partial class Opened : IOpened, IAgileObject
+    {
+        private readonly TaskCompletionSource<nint> _client = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task<nint> Client => _client.Task;
+
+        public void ActivateCompleted(IOpening operation)
+        {
+            operation.GetActivateResult(out var error, out var client);
+            if (Marshal.GetExceptionForHR(error) is { } ex)
+            {
+                _client.SetException(ex);
+            }
+            else
+            {
+                _client.SetResult(client);
+            }
+        }
     }
 
     /// <summary>The output belongs to a real or virtual DualSense, which receives its audio directly.</summary>
@@ -92,6 +162,10 @@ internal static partial class Wasapi
     private static partial int CoCreateInstance(
         in Guid type, nint outer, uint context, in Guid wanted, out nint result);
 
+    [LibraryImport("Mmdevapi.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int ActivateAudioInterfaceAsync(
+        string device, in Guid type, in PropertyValue parameters, IOpened opened, out nint operation);
+
     [LibraryImport("ole32.dll")]
     private static partial int PropVariantClear(ref PropertyValue value);
 
@@ -108,6 +182,40 @@ internal static partial class Wasapi
         public ushort Kind, Reserved1, Reserved2, Reserved3;
         public nint Data, More;
     }
+
+    // WAVEFORMATEXTENSIBLE.
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    private struct ExtendedFormat
+    {
+        public MicrophoneRecorder.WaveFormat Start;
+        public ushort UsedBits;
+        public uint Places;
+        public Guid Kind;
+    }
+
+    // AUDIOCLIENT_ACTIVATION_PARAMS.
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ProcessLoopback
+    {
+        // 0 = include only this process tree.
+        public int IsLoopback, Process, IsWithout;
+    }
+
+    [GeneratedComInterface, Guid("41D949AB-9862-444A-80F6-C261334DA5EB")]
+    internal partial interface IOpened
+    {
+        void ActivateCompleted(IOpening operation);
+    }
+
+    [GeneratedComInterface, Guid("72A22D78-CDE4-431D-B8CC-843A71199B6D")]
+    internal partial interface IOpening
+    {
+        void GetActivateResult(out int error, out nint client);
+    }
+
+    /// <summary>Marks an object as free-threaded, which ActivateAudioInterfaceAsync requires.</summary>
+    [GeneratedComInterface, Guid("94EA2B94-E9CC-49E0-C0FF-EE64CA8F5B90")]
+    internal partial interface IAgileObject;
 
     [GeneratedComInterface, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99")]
     internal partial interface IPropertyStore

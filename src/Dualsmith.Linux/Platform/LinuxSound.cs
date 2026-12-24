@@ -22,6 +22,8 @@ internal sealed class LinuxSound : ISoundPlatform
 
     public IPcSound Listen(string? output, bool controllersToo) => new PcSound(output, controllersToo);
 
+    public IPcSound ListenTo(int process) => new ProgramSound(process);
+
     public Task<IMicrophone?> Record(Guid? container) => Task.Run<IMicrophone?>(() =>
     {
         var server = SoundServer.Current;
@@ -54,6 +56,17 @@ internal sealed class LinuxSound : ISoundPlatform
             melody.Dispose();
             return null;
         });
+
+    /// <summary>
+    /// Null on newer systems, which expose separate devices for speaker and headphones but none for the motors.
+    /// </summary>
+    public IMotorOutput? OpenMotors(Guid container)
+    {
+        const int withMotors = 4;
+        var server = SoundServer.Current;
+        var device = server?.Outputs().Find(o => o.Channels == withMotors && BelongsTo(o, container));
+        return device == null ? null : new CableMotors(server!.PlayOnMotors(device));
+    }
 
     public IDisposable RaiseThreadPriority() => new HighPriorityThread();
     public IPreciseTimer CreateTimer() => new PreciseTimer();
@@ -99,6 +112,12 @@ internal sealed class LinuxSound : ISoundPlatform
         public short[] Samples => _recording.Samples;
         public void Latest(Span<short> target) => _recording.Latest(target);
         public void Dispose() => _stream.Dispose();
+    }
+
+    private sealed class CableMotors(SoundStream stream) : IMotorOutput
+    {
+        public bool Write(ReadOnlySpan<short> samples) => stream.WriteIfRoom(samples);
+        public void Dispose() => stream.Dispose();
     }
 
     // Plays the Melody until it ends or is disposed.

@@ -13,11 +13,15 @@ internal static partial class FrontWindow
     private const string Library = "libX11.so.6";
 
     private static IntPtr _now;
+    private static volatile int _process;
 
     /// <summary>Raised on a dedicated thread.</summary>
     public static event Action? Changed;
 
     public static bool Is(IntPtr window) => Volatile.Read(ref _now) == window;
+
+    /// <summary>Process of the window, 0 if unknown, for example for native Wayland windows.</summary>
+    public static int Process => _process;
 
     static FrontWindow()
     {
@@ -26,6 +30,7 @@ internal static partial class FrontWindow
         if (display == 0) return;
 
         _now = X11.GetActiveWindow(display);
+        _process = X11.GetProcess(display, _now);
         new Thread(() => WatchActiveWindow(display)) { IsBackground = true, Name = "Front window" }.Start();
     }
 
@@ -45,6 +50,7 @@ internal static partial class FrontWindow
             if (now == _now) continue;
 
             Volatile.Write(ref _now, now);
+            _process = X11.GetProcess(display, now);
             Changed?.Invoke();
         }
     }

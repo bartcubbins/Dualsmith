@@ -65,6 +65,17 @@ public partial class Row : UserControl
         set => AddBesideName(new Hint { Keys = value }, false);
     }
 
+    public bool IsExperimental
+    {
+        set
+        {
+            if (value)
+            {
+                AddBesideName(new Badge(), false);
+            }
+        }
+    }
+
     private void AddBesideName(FrameworkElement part, bool isBefore)
     {
         if (_line == null)

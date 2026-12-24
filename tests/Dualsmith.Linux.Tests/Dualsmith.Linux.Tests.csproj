@@ -3,6 +3,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Tests the parts of the Linux app that do not call system libraries, so they also run on Windows. -->
   <ItemGroup>
-    <Compile Include="..\..\src\Dualsmith.Linux\Platform\HidMessages.cs;..\..\src\Dualsmith.Linux\Platform\HidReports.cs;..\..\src\Dualsmith.Linux\Platform\KernelPatch.cs;..\..\src\Dualsmith.Linux\Platform\KeyCodes.cs;..\..\src\Dualsmith.Linux\Platform\PlasmaNotices.cs;..\..\src\Dualsmith.Linux\Platform\BlurRegion.cs;..\..\src\Dualsmith.Linux\Platform\RumbleEffects.cs;..\..\src\Dualsmith.Linux\Platform\SystemFiles.cs;..\..\src\Dualsmith.Linux\Platform\Wallpaper.cs;..\..\src\Dualsmith.Linux\Controls\MicaColor.cs;..\..\src\Dualsmith.Linux\ScreenLight\Pod.cs" LinkBase="Linux" />
+    <Compile Include="..\..\src\Dualsmith.Linux\Platform\HidMessages.cs;..\..\src\Dualsmith.Linux\Platform\HidReports.cs;..\..\src\Dualsmith.Linux\Platform\KernelPatch.cs;..\..\src\Dualsmith.Linux\Platform\KeyCodes.cs;..\..\src\Dualsmith.Linux\Platform\PlasmaNotices.cs;..\..\src\Dualsmith.Linux\Platform\BlurRegion.cs;..\..\src\Dualsmith.Linux\Platform\RumbleEffects.cs;..\..\src\Dualsmith.Linux\Platform\RunningPrograms.cs;..\..\src\Dualsmith.Linux\Platform\FrontWindow.cs;..\..\src\Dualsmith.Linux\Platform\X11.cs;..\..\src\Dualsmith.Linux\Platform\SystemFiles.cs;..\..\src\Dualsmith.Linux\Platform\Wallpaper.cs;..\..\src\Dualsmith.Linux\Controls\MicaColor.cs;..\..\src\Dualsmith.Linux\ScreenLight\Pod.cs" LinkBase="Linux" />
   </ItemGroup>
 </Project>

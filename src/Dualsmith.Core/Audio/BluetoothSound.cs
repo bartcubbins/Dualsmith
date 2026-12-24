@@ -20,6 +20,7 @@ public sealed class BluetoothSound(DualSenseDevice device, AudioLayer audio) : I
     private IVibrationSource? _vibration;
     private ISoundCard? _card;
     private Func<double> _cardStrength = () => 1;
+    private HapticsFeel? _feel;
     private bool _pcSound, _disposed;
     private volatile string? _source;
     private volatile int _late;
@@ -54,6 +55,20 @@ public sealed class BluetoothSound(DualSenseDevice device, AudioLayer audio) : I
             lock (_lock)
             {
                 _pcSound = value;
+                Start();
+            }
+        }
+    }
+
+    /// <summary>Haptics generated from the game audio, null if disabled.</summary>
+    public HapticsFeel? Feel
+    {
+        get => _feel;
+        set
+        {
+            lock (_lock)
+            {
+                _feel = value;
                 Start();
             }
         }
@@ -129,7 +144,7 @@ public sealed class BluetoothSound(DualSenseDevice device, AudioLayer audio) : I
 
     private bool Wanted =>
         !_disposed
-            && (_pcSound || _test != null || _vibration != null || _card is { IsPlaying: true });
+            && (_pcSound || _feel != null || _test != null || _vibration != null || _card is { IsPlaying: true });
 
     private void Start()
     {
@@ -168,6 +183,7 @@ public sealed class BluetoothSound(DualSenseDevice device, AudioLayer audio) : I
             {
                 _thread = null;
                 _pcSound = false;
+                _feel = null;
                 _test = null;
                 _vibration = null;
                 _audio.Streaming = false;
@@ -181,7 +197,7 @@ public sealed class BluetoothSound(DualSenseDevice device, AudioLayer audio) : I
     {
         lock (_lock)
         {
-            if (Wanted) return new(_test, _vibration, _card, _cardStrength(), _pcSound, _source);
+            if (Wanted) return new(_test, _vibration, _card, _cardStrength(), _pcSound, _source, _feel);
 
             _thread = null;
             _audio.Streaming = false;

@@ -89,17 +89,30 @@ internal sealed class TestPlatform : IPlatform, IMouseOutput, IKeyOutput, IPadHi
     public FrontProgram GetForeground(IReadOnlyList<GameProfile> games) => default;
     public bool IsRunning(int id) => false;
 
+    /// <summary>For tests that need a running game.</summary>
+    public static int? InFront { get; set; } = 0;
+
+    int? IPrograms.InFront => InFront;
     public List<(string Program, string Title, string File)> Open() => [];
 
     public Task<List<(string Id, string Name)>> Outputs() => Task.FromResult(new List<(string, string)>());
 
+    /// <summary>Audio of a process.</summary>
+    public static Func<int, IPcSound>? SoundOf { get; set; }
+
     public IPcSound Listen(string? output, bool controllersToo) => throw new NotSupportedException();
+    public IPcSound ListenTo(int process) => SoundOf?.Invoke(process) ?? throw new NotSupportedException();
+
     public Task<IMicrophone?> Record(Guid? container) => Task.FromResult<IMicrophone?>(null);
     public Task Play(short[] samples) => Task.CompletedTask;
 
     public Task<IDisposable?> PlayMelody(AudioLayer audio, AudioPath path, Guid? container) =>
         Task.FromResult<IDisposable?>(null);
 
+    /// <summary>For tests with a wired controller.</summary>
+    public static IMotorOutput? Motors { get; set; }
+
+    public IMotorOutput? OpenMotors(Guid container) => Motors;
     public IDisposable RaiseThreadPriority() => new Timer();
     public IPreciseTimer CreateTimer() => new Timer();
 

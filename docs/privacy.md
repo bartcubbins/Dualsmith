@@ -7,7 +7,7 @@ Dualsmith has no account, no ads and no statistics about you. What it knows stay
 - Settings, calibration, the measurements of the battery and the sticks, the names of your controllers and of the games in your profiles. [Where the files are](using.md#settings-and-logs).
 - Serial numbers and MAC addresses of the controllers: the app tells controllers apart by them and hides them on the screen until you ask.
 - The microphone of the controller: the check keeps the last 15 seconds in memory to play them to you. Nothing is written to a file.
-- What the PC plays and shows: read only while a light effect follows the music or the screen, or while sound goes to the controller over Bluetooth. Nothing of it is saved.
+- What the PC plays and shows: read only while a light effect follows the music or the screen, while Haptics follow the sound of a game, or while sound goes to the controller over Bluetooth. Nothing of it is saved.
 - The camera of the phone: used only to read the QR code of the PC, after you allow it.
 
 **Over the network**

@@ -102,13 +102,34 @@ internal sealed class GamesPage(RemoteClient client, string? part, Action<string
                 () => vm.UsesThreshold,
                 Ui.Slider("emulation.PressThreshold", 0.05, 1, 0.01, vm.TriggerThreshold, Ui.Percent))));
 
-    private static Segments RumblePart(EmulationViewModel vm) => new([
+    private static View RumblePart(EmulationViewModel vm) => Ui.Groups(
+        CreateGameSection(vm),
+        Ui.Group(Ui.Experimental("emulation.HapticsFromTheSound"), [
+            Ui.Toggle("games.TurnOn", vm.HapticsFromSound, "emulation.HapticsFromTheSoundNote"),
+            .. Ui.ShowAllWhen(
+                vm,
+                () => vm.HapticsFromSound.Value,
+                Ui.NoteSegment("emulation.HapticsOfTheGameItself"),
+                Ui.Slider("emulation.HapticsStrength", 0.2, 2, 0.05, vm.HapticsStrength, Ui.Percent),
+                Ui.Slider("emulation.HapticsSensitivity", 0, 1, 0.05, vm.HapticsSensitivity, Ui.Percent),
+                Ui.NoteSegment("emulation.HapticsSensitivityNote"))]));
+
+    private static Segments CreateGameSection(EmulationViewModel vm) => new([
         Ui.Toggle("common.Vibration", vm.Rumble),
         .. Ui.ShowAllWhen(
             vm,
             () => vm.Rumble.Value,
             Ui.Slider("emulation.VibrationStrength", 0, 2, 0.05, vm.RumbleStrength, Ui.Percent),
             Ui.Toggle("emulation.SwapTheMotors", vm.SwapMotors)),
+        .. Ui.ShowAllWhen(
+            vm,
+            () => vm.Rumble.Value && !vm.GameDrivesTriggers,
+            Ui.Combo("emulation.TriggersAnswer", EmulationViewModel.SidesOfTriggers, vm.AnsweringTriggers),
+            Ui.NoteSegment("emulation.TriggersAnswerNote")),
+        Ui.ShowWhen(
+            vm,
+            () => vm.Rumble.Value && vm.TriggersAnswer,
+            Ui.Combo("emulation.TriggersAnswerWith", EmulationViewModel.TriggerAnswers, vm.TriggersAnswerWith)),
         Ui.ShowWhen(vm, () => vm.LooksLikeSony, Ui.Toggle("emulation.LightColorFromTheGame", vm.GameLight))]);
 
     private static Segments GyroPart(EmulationViewModel vm) => new([

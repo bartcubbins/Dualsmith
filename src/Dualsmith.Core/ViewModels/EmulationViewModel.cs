@@ -60,6 +60,18 @@ public sealed class EmulationViewModel : SettingsGroup
         (TriggerOutputMode.Analog, "emulation.Analog"), (TriggerOutputMode.Digital, "emulation.OnOff")
     ];
 
+    /// <summary>The right trigger comes first, since most games shoot with it.</summary>
+    public static readonly (TriggerSides, string)[] SidesOfTriggers =
+    [
+        (TriggerSides.None, "emulation.Off"), (TriggerSides.Right, "R2"), (TriggerSides.Left, "L2"),
+        (TriggerSides.Both, "L2 + R2")
+    ];
+
+    public static readonly (TriggerAnswer, string)[] TriggerAnswers =
+    [
+        (TriggerAnswer.Resistance, "triggers.Resistance"), (TriggerAnswer.Vibration, "common.Vibration")
+    ];
+
     public static readonly (GyroMode Value, string Text)[] GyroModes =
         [
             (GyroMode.None, "emulation.Nothing"), (GyroMode.RightStick, "emulation.RightStick"),
@@ -135,6 +147,11 @@ public sealed class EmulationViewModel : SettingsGroup
     public Setting<bool> Rumble { get; }
     public Setting<double> RumbleStrength { get; }
     public Setting<bool> SwapMotors { get; }
+    public Setting<TriggerSides> AnsweringTriggers { get; }
+    public Setting<TriggerAnswer> TriggersAnswerWith { get; }
+    public Setting<bool> HapticsFromSound { get; }
+    public Setting<double> HapticsStrength { get; }
+    public Setting<double> HapticsSensitivity { get; }
     public Setting<bool> GameLight { get; }
 
     public Setting<GyroMode> Gyro { get; }
@@ -170,6 +187,7 @@ public sealed class EmulationViewModel : SettingsGroup
     // Derived from the settings above.
     public bool LooksLikeSony => _e.LooksLikeSony;
     public bool GameDrivesTriggers => _e.Target == EmulationTarget.DualSense;
+    public bool TriggersAnswer => !GameDrivesTriggers && _e.AnsweringTriggers != TriggerSides.None;
     public bool UsesThreshold => _e.TriggerMode == TriggerOutputMode.Digital;
     public bool UsesGyro => _e.Gyro != GyroMode.None;
     public bool GyroIsStick => _e.Gyro is GyroMode.RightStick or GyroMode.LeftStick;
@@ -227,6 +245,11 @@ public sealed class EmulationViewModel : SettingsGroup
         Rumble = Edit(() => e.RumbleEnabled, v => e.RumbleEnabled = v);
         RumbleStrength = Edit(() => e.RumbleStrength, v => e.RumbleStrength = v);
         SwapMotors = Edit(() => e.SwapRumbleMotors, v => e.SwapRumbleMotors = v);
+        AnsweringTriggers = Edit(() => e.AnsweringTriggers, v => e.AnsweringTriggers = v);
+        TriggersAnswerWith = Edit(() => e.TriggersAnswerWith, v => e.TriggersAnswerWith = v);
+        HapticsFromSound = Edit(() => e.HapticsFromSound, v => e.HapticsFromSound = v);
+        HapticsStrength = Edit(() => e.HapticsStrength, v => e.HapticsStrength = v);
+        HapticsSensitivity = Edit(() => e.HapticsSensitivity, v => e.HapticsSensitivity = v);
         GameLight = Edit(() => e.UseGameLightbar, v => e.UseGameLightbar = v);
 
         Gyro = Edit(() => e.Gyro, v => e.Gyro = v);

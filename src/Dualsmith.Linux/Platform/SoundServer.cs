@@ -124,6 +124,10 @@ internal sealed unsafe class SoundServer
     public List<SoundDevice> Sources() =>
         QueryList<SoundDevice>(data => Pulse.GetSourceInfoList(_context, &OnDeviceInfo, data));
 
+    /// <summary>Active playback streams with their processes.</summary>
+    public List<(uint Number, int Process)> Playing() =>
+        QueryList<(uint, int)>(data => Pulse.GetSinkInputInfoList(_context, &OnStreamInfo, data));
+
     private List<T> QueryList<T>(Func<nint, nint> ask)
     {
         var answer = new Answer<T>(_loop);
@@ -159,6 +163,12 @@ internal sealed unsafe class SoundServer
         return new SoundStream(_loop, _context, channels, arrived, s => Pulse.Record(s, device, sizes, flags));
     }
 
+    /// <summary>Records a single playback stream.</summary>
+    /// <param name="playing">Stream index from <see cref="Playing"/>.</param>
+    public SoundStream RecordPlaying(uint playing, SamplesArrived arrived) => new(
+        _loop, _context, 2, arrived, s => Pulse.SetMonitorStream(s, playing) < 0 ? -1 : Pulse.Record(
+            s, null, GetParts(2), Pulse.DoNotMove | Pulse.AdjustLatency));
+
     // Transfers audio in chunks of 10 ms.
     private static Pulse.BufferSizes GetParts(byte channels) => new()
     {
@@ -175,6 +185,22 @@ internal sealed unsafe class SoundServer
         // channel that needs both.
         const int leftAndRight = 2;
         return Play(device.Name, channels, Pulse.DoNotMove | (device.Channels > leftAndRight ? Pulse.NoRemix : 0));
+    }
+
+    /// <summary>
+    /// Opens all four channels of a controller, two of which are the motors. Use with
+    /// <see cref="SoundStream.WriteIfRoom"/>.
+    /// </summary>
+    public SoundStream PlayOnMotors(SoundDevice device)
+    {
+        const uint block = 512 * 4 * sizeof(short);
+        var sizes = new Pulse.BufferSizes { Target = 4 * block, BeforeStart = 2 * block };
+        var map = Pulse.ChannelMap.OfController();
+
+        return new SoundStream(
+            _loop, _context, 4, null,
+            s => Pulse.Play(s, device.Name, sizes, Pulse.DoNotMove | Pulse.NoRemix | Pulse.AdjustLatency, 0, 0),
+            &map);
     }
 
     private SoundStream Play(string? device, byte channels, uint flags)
@@ -236,6 +262,20 @@ internal sealed unsafe class SoundServer
             info->Channels,
             info->Monitored != Pulse.None));
     }
+
+    [UnmanagedCallersOnly]
+    private static void OnStreamInfo(nint context, Pulse.PlayingInfo* info, int isLast, nint data)
+    {
+        var answer = (Answer<(uint, int)>)GCHandle.FromIntPtr(data).Target!;
+        if (isLast != 0)
+        {
+            Pulse.Signal(answer.Loop, 0);
+            return;
+        }
+
+        int.TryParse(Pulse.GetProperty(info->Properties, "application.process.id"), out var process);
+        answer.Found.Add((info->Number, process));
+    }
 }
 
 /// <summary>Holds the lock of the library's main loop.</summary>
@@ -260,13 +300,15 @@ internal sealed unsafe class SoundStream : IDisposable
     private readonly GCHandle _self;
     private bool _isClosed;
 
+    /// <param name="map">Null for the default layout.</param>
     public SoundStream(
-        nint loop, nint context, byte channels, SamplesArrived? arrived, Func<nint, int> connect)
+        nint loop, nint context, byte channels, SamplesArrived? arrived, Func<nint, int> connect,
+        Pulse.ChannelMap* map = null)
     {
         (_loop, _arrived) = (loop, arrived);
         _self = GCHandle.Alloc(this);
         using var _ = new LoopLock(loop);
-        _stream = Pulse.NewStream(context, "Dualsmith", Pulse.SampleSpec.From(channels), 0);
+        _stream = Pulse.NewStream(context, "Dualsmith", Pulse.SampleSpec.From(channels), map);
         // The server is gone.
         if (_stream == 0) return;
 
@@ -306,6 +348,23 @@ internal sealed unsafe class SoundStream : IDisposable
         fixed (short* data = samples)
         {
             return Pulse.Write(_stream, data, (nuint)samples.Length * sizeof(short), 0, 0, 0) == 0;
+        }
+    }
+
+    /// <summary>
+    /// Drops samples that do not fit in the server's buffer. Exceeding it would stall the stream permanently.
+    /// </summary>
+    /// <returns>False if playback has failed.</returns>
+    public bool WriteIfRoom(ReadOnlySpan<short> samples)
+    {
+        var bytes = (nuint)samples.Length * sizeof(short);
+        using var _ = new LoopLock(_loop);
+        if (!IsUsable) return false;
+        if (Pulse.StateOfStream(_stream) != Pulse.StreamReady || Pulse.GetWritableSize(_stream) < bytes) return true;
+
+        fixed (short* data = samples)
+        {
+            return Pulse.Write(_stream, data, bytes, 0, 0, 0) == 0;
         }
     }
 

@@ -23,11 +23,12 @@
 
 <p align="center">
   <a href="docs/using.md#wireless"><picture><source media="(prefers-color-scheme: light)" srcset="design/github/tiles/haptics-light.webp"><img src="design/github/tiles/haptics.webp" width="836" alt="Haptics over Bluetooth, experimental: what games send only over a cable, now without it, adaptive triggers and the light too. Over Bluetooth, Windows alone gives buttons and sticks. With Dualsmith haptics, adaptive triggers, sound and the microphone work as well."></picture></a>
+  <a href="docs/using.md#in-games"><picture><source media="(prefers-color-scheme: light)" srcset="design/github/tiles/feel-light.webp"><img src="design/github/tiles/feel.webp" width="836" alt="Haptics from the sound, experimental: shots and explosions become fine vibration, even in games that know nothing of Haptics."></picture></a>
   <a href="docs/using.md#wireless"><picture><source media="(prefers-color-scheme: light)" srcset="design/github/tiles/sound-light.webp"><img src="design/github/tiles/sound.webp" width="416" alt="Sound and microphone, experimental: sound on the speaker of the controller or in headphones plugged into it."></picture></a>
   <a href="docs/using.md#android-app"><picture><source media="(prefers-color-scheme: light)" srcset="design/github/tiles/phone-light.webp"><img src="design/github/tiles/phone.webp" width="416" alt="Phone, experimental: light, buttons, sound and profiles of the PC, from an Android app."></picture></a>
 </p>
 
-Haptics need a game with DualSense support and, on Windows, the [USBip driver](docs/using.md#drivers).
+Haptics over Bluetooth need a game with DualSense support and, on Windows, the [USBip driver](docs/using.md#drivers). Those from the sound need neither.
 
 ## Diagnostics
 
@@ -56,6 +57,7 @@ Light effects, trigger presets, response curves and the look of the controller i
 
 <p align="center">
   <a href="docs/using.md#in-games"><picture><source media="(prefers-color-scheme: light)" srcset="design/github/tiles/shortcuts-light.webp"><img src="design/github/tiles/shortcuts.webp" width="836" alt="PS button shortcuts: hold PS and press another button to change the volume, skip a track, switch the profile or take a screenshot."></picture></a>
+  <a href="docs/using.md#in-games"><picture><source media="(prefers-color-scheme: light)" srcset="design/github/tiles/answer-light.webp"><img src="design/github/tiles/answer.webp" width="416" alt="Triggers that answer: when the game vibrates, L2 and R2 push against your finger or shake along."></picture></a>
   <a href="docs/using.md#obs-overlay"><picture><source media="(prefers-color-scheme: light)" srcset="design/github/tiles/overlay-light.webp"><img src="design/github/tiles/overlay.webp" width="276" alt="OBS overlay: viewers see your controller in 3D and everything you press."></picture></a>
   <a href="docs/using.md#the-app-itself"><picture><source media="(prefers-color-scheme: light)" srcset="design/github/tiles/control-light.webp"><img src="design/github/tiles/control.webp" width="276" alt="Control with the controller: light, profile and sound without the mouse."></picture></a>
   <a href="docs/using.md#in-games"><picture><source media="(prefers-color-scheme: light)" srcset="design/github/tiles/emulation-light.webp"><img src="design/github/tiles/emulation.webp" width="276" alt="Xbox and DualShock 4 for games that don't know the DualSense."></picture></a>

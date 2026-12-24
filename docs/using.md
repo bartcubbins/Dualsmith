@@ -24,6 +24,8 @@ The phone as a remote has [a part of its own](#android-app).
 ## In games
 
 - **Emulation** of Xbox 360 and DualShock 4: other buttons, turbo, keys and mouse, the gyroscope and the touchpad as a mouse or a stick. On Windows it needs [drivers](#drivers).
+- **Triggers that answer the vibration**: with the emulation of Xbox 360 or DualShock 4, R2, L2 or both push against your finger or shake whenever the game vibrates. Off by default.
+- **Haptics from the game's sound** (experimental): shots, impacts and explosions become fine vibration, also without an emulation. The app hears only the program whose window is in front and cannot tell a shot from a drum, so lower **Sensitivity** if you feel too much. Leave it off in games with Haptics of their own. With a cable the controller also has to be a sound device with four channels, and its volume there changes the strength. Many newer Linux systems do not offer that, use Bluetooth there.
 - **Game profiles**: lighting, emulation, buttons, sticks and touchpad that turn on together with a game. They can be saved to a file and given to somebody else.
 - **PS shortcuts**: hold PS and press another button to change the volume, switch a profile and more.
 - **Touchpad as a mouse**, like the trackpad of a laptop. Off by default.

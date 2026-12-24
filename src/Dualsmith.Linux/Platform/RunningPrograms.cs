@@ -37,6 +37,31 @@ internal sealed class RunningPrograms(string processes = "/proc") : IPrograms
 
     public bool IsRunning(int id) => GetCommand(id) != "";
 
+    public int? InFront => GetOwner(FrontWindow.Process);
+
+    /// <summary>Process of the window for <see cref="IPrograms.InFront"/>.</summary>
+    public int? GetOwner(int process)
+    {
+        if (process == 0) return 0;
+
+        var file = GetFile(process);
+        if (file == Environment.ProcessPath) return null;
+
+        return NoGames.Contains(Path.GetFileName(file)) ? 0 : process;
+    }
+
+    /// <summary>Whether a process is the program itself or one of its descendants.</summary>
+    public bool IsPartOf(int process, int program)
+    {
+        const int parent = 1, system = 1;
+        while (process > system && process != program)
+        {
+            process = (int)GetNumber(process, parent);
+        }
+
+        return process == program;
+    }
+
     public List<(string Program, string Title, string File)> Open() =>
     [
         .. GetProcesses()
@@ -84,16 +109,18 @@ internal sealed class RunningPrograms(string processes = "/proc") : IPrograms
     }
 
     // In clock ticks since boot.
-    private long GetStart(int id)
+    private long GetStart(int id) => GetNumber(id, 19);
+
+    // Place: index of the field, starting with the program name.
+    private long GetNumber(int id, int place)
     {
         try
         {
-            const int startAfterName = 19;
             // The name is in parentheses and may itself contain spaces and parentheses.
             var all = File.ReadAllText($"{processes}/{id}/stat");
             var fields = all[(all.LastIndexOf(')') + 2)..].Split(' ');
 
-            return long.Parse(fields[startAfterName]);
+            return long.Parse(fields[place]);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

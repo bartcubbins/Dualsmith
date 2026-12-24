@@ -98,12 +98,44 @@ public sealed class EmulationSession : IOutputLayer, IDisposable
             return;
         }
 
+        if (e.AnsweringTriggers is TriggerSides.Left or TriggerSides.Both)
+        {
+            o.LeftTrigger = AddFeedback(o.LeftTrigger, e.TriggersAnswerWith, o.RumbleLeft, o.RumbleRight);
+        }
+
+        if (e.AnsweringTriggers is TriggerSides.Right or TriggerSides.Both)
+        {
+            o.RightTrigger = AddFeedback(o.RightTrigger, e.TriggersAnswerWith, o.RumbleLeft, o.RumbleRight);
+        }
+
         if (e.UseGameLightbar && GetLight(f) is { } light)
         {
             (o.LightR, o.LightG, o.LightB) = light;
         }
 
         ShowPlayer(o, f.PlayerIndex);
+    }
+
+    /// <summary>Trigger effect while the motors run. Between pulses the regular effect is active.</summary>
+    public static TriggerEffect AddFeedback(TriggerEffect usual, TriggerAnswer answer, byte strong, byte weak)
+    {
+        const int min = 16, strongHz = 25, weakHz = 45;
+        var motor = Math.Max(strong, weak);
+        if (motor < min) return usual;
+
+        // Covers the whole travel, so that it resists at any position. A strength below 3 is barely noticeable.
+        if (answer == TriggerAnswer.Resistance)
+        {
+            return new TriggerEffect { Type = TriggerEffectType.Feedback, Start = 0, Strength = 3 + motor / 51 };
+        }
+
+        return new TriggerEffect
+        {
+            Type = TriggerEffectType.Vibration,
+            Start = 1,
+            Amplitude = 1 + motor / 32,
+            Frequency = strong >= weak ? strongHz : weakHz
+        };
     }
 
     // Black only counts if the game supports the DualSense. Other games send it before they set a colour.

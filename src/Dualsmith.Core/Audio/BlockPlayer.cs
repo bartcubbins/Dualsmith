@@ -14,23 +14,26 @@ namespace Dualsmith.Core.Audio;
 /// <param name="Strength">Haptics strength, 1 = as sent by the game.</param>
 /// <param name="PcSound">Play the audio of the PC.</param>
 /// <param name="Source">Output to capture, null for the default one.</param>
+/// <param name="Feel">Settings for haptics generated from game audio, null if disabled.</param>
 internal readonly record struct SoundOrder(
     ISoundSource? Test,
     IVibrationSource? Vibration,
     ISoundCard? Card,
     double Strength,
     bool PcSound,
-    string? Source);
+    string? Source,
+    HapticsFeel? Feel = null);
 
 /// <summary>Mixes one block of audio every 10.7 ms and sends two of them per report. Not thread-safe.</summary>
 internal sealed class BlockPlayer(DualSenseDevice device, AudioLayer audio) : IDisposable
 {
     private const double
         BlockSeconds = (double)SoundReports.BlockSamples / SoundReports.SampleRate,
-        SilenceSeconds = 0.5, // of silence before sending stops
-        RestSeconds = 0.2,    // the same for the motors
-        LateSeconds = 0.03,   // how late a block may be, given the small buffer in the controller
-        SleptSeconds = 0.1;   // after longer delays, missed blocks are skipped
+        SilenceSeconds = 0.5,   // of silence before sending stops
+        RestSeconds = 0.2,      // the same for the motors
+        LateSeconds = 0.03,     // how late a block may be, given the small buffer in the controller
+        SleptSeconds = 0.1,     // after longer delays, missed blocks are skipped
+        OwnHapticsSeconds = 10; // pause after a game has sent its own haptics
 
     // Maximum 16-bit sample value treated as silence.
     private const int Quiet = 2;
@@ -40,11 +43,16 @@ internal sealed class BlockPlayer(DualSenseDevice device, AudioLayer audio) : ID
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private IPcSound? _pc;
     private string? _pcSource;
+    private GameSound? _game;
 
     private readonly short[] _block = new short[SoundReports.BlockSamples * 2];
     private readonly short[] _pcBlock = new short[SoundReports.BlockSamples * 2];
+    private readonly short[] _gameBlock = new short[SoundReports.BlockSamples * 2];
     private readonly short[] _cardBlock = new short[SoundReports.BlockSamples * 2];
     private readonly sbyte[] _motors = new sbyte[SoundReports.VibrationBytes];
+
+    private readonly SoundHaptics _haptics = new();
+    private readonly sbyte[] _fromSound = new sbyte[SoundReports.VibrationBytes];
 
     // First frame of a pair, waiting for the second one.
     private readonly byte[] _heldFrame = new byte[SoundReports.FrameBytes];
@@ -52,7 +60,7 @@ internal sealed class BlockPlayer(DualSenseDevice device, AudioLayer audio) : ID
     private bool _holds;
 
     // In seconds.
-    private double _next, _loudUntil, _shakesUntil;
+    private double _next, _loudUntil, _shakesUntil, _gameShakesUntil;
     private bool _wasLate;
 
     private double Now => _clock.Elapsed.TotalSeconds;
@@ -109,6 +117,7 @@ internal sealed class BlockPlayer(DualSenseDevice device, AudioLayer audio) : ID
         // Keep reading the PC audio during a test, otherwise outdated audio would play afterwards.
         var isFromPc = ReadPc(order, behind);
         isFromCard = order.Card is { IsPlaying: true } card && card.Read(_cardBlock, _motors, behind);
+        UpdateHaptics(order.Feel, behind);
 
         _block.AsSpan().Clear();
         if (isFromPc)
@@ -144,8 +153,27 @@ internal sealed class BlockPlayer(DualSenseDevice device, AudioLayer audio) : ID
         return _pc.Read(_pcBlock);
     }
 
-    // Selects the source of the haptics: a motor test, or the game via the virtual controller. Returns false if the
-    // motors are off.
+    // Haptics only: the game audio is already playing on the PC.
+    private void UpdateHaptics(HapticsFeel? wanted, int behind)
+    {
+        if (wanted is not { } feel)
+        {
+            _game?.Dispose();
+            _game = null;
+            return;
+        }
+
+        _game ??= new GameSound();
+        if (!_game.Read(_gameBlock, behind))
+        {
+            _gameBlock.AsSpan().Clear();
+        }
+
+        _haptics.Convert(_gameBlock, feel, _fromSound);
+    }
+
+    // Selects the source of the haptics: a motor test, the game via the virtual controller, or the converted game
+    // audio. Returns false if the motors are off.
     private bool ReadMotors(in SoundOrder order, bool isFromCard, double now)
     {
         if (order.Vibration != null) return order.Vibration.Read(_motors);
@@ -155,7 +183,19 @@ internal sealed class BlockPlayer(DualSenseDevice device, AudioLayer audio) : ID
             _motors.AsSpan().Clear();
         }
 
-        Scale(_motors, order.Strength);
+        if (_motors.AsSpan().ContainsAnyExcept((sbyte)0))
+        {
+            _gameShakesUntil = now + OwnHapticsSeconds;
+        }
+
+        if (order.Feel != null && now >= _gameShakesUntil)
+        {
+            _fromSound.CopyTo(_motors, 0);
+        }
+        else
+        {
+            Scale(_motors, order.Strength);
+        }
 
         // Finish with silence to stop the motors.
         if (_motors.AsSpan().ContainsAnyExcept((sbyte)0))
@@ -247,6 +287,7 @@ internal sealed class BlockPlayer(DualSenseDevice device, AudioLayer audio) : ID
     public void Dispose()
     {
         _pc?.Dispose();
+        _game?.Dispose();
         _timer.Dispose();
     }
 }

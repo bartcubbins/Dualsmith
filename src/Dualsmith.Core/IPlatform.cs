@@ -106,6 +106,12 @@ public interface IPrograms
 
     bool IsRunning(int id);
 
+    /// <summary>
+    /// Foreground process, 0 for the desktop or if unknown. Null while it is this app, since the user is only checking
+    /// something.
+    /// </summary>
+    int? InFront { get; }
+
     /// <summary>Programs with an open window, used to pick a game.</summary>
     List<(string Program, string Title, string File)> Open();
 }
@@ -130,6 +136,9 @@ public interface ISoundPlatform
     /// again.</param>
     IPcSound Listen(string? output, bool controllersToo = false);
 
+    /// <summary>Captures the audio of a process and its children.</summary>
+    IPcSound ListenTo(int process);
+
     /// <summary>Null if the system has no microphone for this controller.</summary>
     Task<IMicrophone?> Record(Guid? container);
 
@@ -145,6 +154,12 @@ public interface ISoundPlatform
     /// </summary>
     Task<IDisposable?> PlayMelody(AudioLayer audio, AudioPath path, Guid? container);
 
+    /// <summary>
+    /// Opens the haptic motors of a controller connected by cable, which are two channels of its audio device. Null if
+    /// not available. Can take a moment.
+    /// </summary>
+    IMotorOutput? OpenMotors(Guid container);
+
     /// <summary>Raises the priority of the current thread until disposed.</summary>
     IDisposable RaiseThreadPriority();
 
@@ -155,6 +170,16 @@ public interface IPcSound : ISoundSource
 {
     /// <summary>Number of blocks that will be read right away and must not be dropped as outdated.</summary>
     int Behind { get; set; }
+}
+
+public interface IMotorOutput : IDisposable
+{
+    /// <summary>
+    /// Plays 48 kHz audio with four channels: stereo sound, then the left and right motor. Data that arrives too early
+    /// is dropped to keep the latency low.
+    /// </summary>
+    /// <returns>False if the controller has disconnected.</returns>
+    bool Write(ReadOnlySpan<short> samples);
 }
 
 /// <summary>More precise than Thread.Sleep.</summary>

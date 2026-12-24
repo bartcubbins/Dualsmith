@@ -46,6 +46,11 @@ public enum SourceButton
 
 public enum TriggerOutputMode { Analog, Digital }
 
+public enum TriggerSides { None, Right, Left, Both }
+
+/// <summary>Trigger effect while the motors run.</summary>
+public enum TriggerAnswer { Resistance, Vibration }
+
 public enum TouchpadMode { None, Mouse, RightStick }
 
 public enum GyroMode { None, RightStick, LeftStick, Mouse }
@@ -86,6 +91,18 @@ public sealed class EmulationSettings
     public bool RumbleEnabled { get; set; } = true;
     public double RumbleStrength { get; set; } = 1.0;
     public bool SwapRumbleMotors { get; set; }
+    /// <summary>
+    /// Triggers that respond to the vibration. Xbox and DualShock 4 only, since DualSense games control them directly.
+    /// </summary>
+    public TriggerSides AnsweringTriggers { get; set; }
+    public TriggerAnswer TriggersAnswerWith { get; set; }
+
+    /// <summary>Haptics from the audio of the foreground program. Works without emulation too.</summary>
+    public bool HapticsFromSound { get; set; }
+    public double HapticsStrength { get; set; } = 1.0;
+    /// <summary>0..1, see <see cref="Audio.HapticsFeel"/>.</summary>
+    public double HapticsSensitivity { get; set; } = 0.4;
+
     public bool UseGameLightbar { get; set; } = true;
 
     public TouchpadMode Touchpad { get; set; } = TouchpadMode.None;

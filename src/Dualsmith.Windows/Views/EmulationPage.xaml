@@ -124,6 +124,38 @@
                                         Step="0.05"
                                         To="2" />
                                     <c:Toggle Header="emulation.SwapTheMotors" Setting="{x:Bind Vm.SwapMotors}" />
+                                    <c:Combo
+                                        Header="emulation.TriggersAnswer"
+                                        Hint="emulation.TriggersAnswerNote"
+                                        Items="{x:Bind vm:EmulationViewModel.SidesOfTriggers}"
+                                        Setting="{x:Bind Vm.AnsweringTriggers}"
+                                        Visibility="{x:Bind c:VisibleIf.Not(Vm.GameDrivesTriggers), Mode=OneWay}" />
+                                    <c:Combo
+                                        Header="emulation.TriggersAnswerWith"
+                                        Items="{x:Bind vm:EmulationViewModel.TriggerAnswers}"
+                                        Setting="{x:Bind Vm.TriggersAnswerWith}"
+                                        Visibility="{x:Bind Vm.TriggersAnswer, Mode=OneWay}" />
+                                </StackPanel>
+                                <c:Toggle
+                                    Header="emulation.HapticsFromTheSound"
+                                    Hint="emulation.HapticsFromTheSoundNote"
+                                    IsExperimental="True"
+                                    Setting="{x:Bind Vm.HapticsFromSound}" />
+                                <StackPanel Spacing="12" Visibility="{x:Bind Vm.HapticsFromSound.Value, Mode=OneWay}">
+                                    <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=emulation.HapticsOfTheGameItself}" />
+                                    <c:SliderRow
+                                        Format="0%"
+                                        From="0.2"
+                                        Header="emulation.HapticsStrength"
+                                        Setting="{x:Bind Vm.HapticsStrength}"
+                                        Step="0.05"
+                                        To="2" />
+                                    <c:SliderRow
+                                        Format="0%"
+                                        Header="emulation.HapticsSensitivity"
+                                        Setting="{x:Bind Vm.HapticsSensitivity}"
+                                        Step="0.05" />
+                                    <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=emulation.HapticsSensitivityNote}" />
                                 </StackPanel>
                                 <c:Toggle
                                     Header="emulation.LightColorFromTheGame"

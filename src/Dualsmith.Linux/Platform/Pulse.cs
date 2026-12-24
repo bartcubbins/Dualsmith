@@ -28,6 +28,25 @@ internal static unsafe partial class Pulse
             new() { _format = Signed16Bit, _rate = 48000, _channels = channels };
     }
 
+    /// <summary>pa_channel_map.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct ChannelMap
+    {
+        private const int Max = 32;
+        private byte _count;
+        private fixed int _places[Max];
+
+        /// <summary>Channel layout of a controller: left, right, left motor, right motor.</summary>
+        public static ChannelMap OfController()
+        {
+            const int frontLeft = 1, frontRight = 2, rearLeft = 5, rearRight = 6;
+            var map = new ChannelMap { _count = 4 };
+            (map._places[0], map._places[1]) = (frontLeft, frontRight);
+            (map._places[2], map._places[3]) = (rearLeft, rearRight);
+            return map;
+        }
+    }
+
     /// <summary>pa_buffer_attr, in bytes. <see cref="None"/> lets the server decide.</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct BufferSizes()
@@ -46,6 +65,14 @@ internal static unsafe partial class Pulse
         [FieldOffset(16)] public nint Description;
         [FieldOffset(32)] public byte Channels;
         [FieldOffset(308)] public uint Monitored;
+        [FieldOffset(344)] public nint Properties;
+    }
+
+    /// <summary>The required part of pa_sink_input_info, a playback stream.</summary>
+    [StructLayout(LayoutKind.Explicit)]
+    public struct PlayingInfo
+    {
+        [FieldOffset(0)] public uint Number;
         [FieldOffset(344)] public nint Properties;
     }
 
@@ -95,6 +122,10 @@ internal static unsafe partial class Pulse
     public static partial nint GetSourceInfoList(
         nint context, delegate* unmanaged<nint, DeviceInfo*, int, nint, void> answer, nint data);
 
+    [LibraryImport(Name, EntryPoint = "pa_context_get_sink_input_info_list")]
+    public static partial nint GetSinkInputInfoList(
+        nint context, delegate* unmanaged<nint, PlayingInfo*, int, nint, void> answer, nint data);
+
     [LibraryImport(Name, EntryPoint = "pa_operation_get_state")] public static partial int StateOfOperation(nint o);
     [LibraryImport(Name, EntryPoint = "pa_operation_unref")] public static partial void FreeOperation(nint o);
 
@@ -107,7 +138,7 @@ internal static unsafe partial class Pulse
 
     // Streams.
     [LibraryImport(Name, EntryPoint = "pa_stream_new", StringMarshalling = StringMarshalling.Utf8)]
-    public static partial nint NewStream(nint context, string name, in SampleSpec spec, nint map);
+    public static partial nint NewStream(nint context, string name, in SampleSpec spec, ChannelMap* map);
 
     [LibraryImport(Name, EntryPoint = "pa_stream_set_state_callback")]
     public static partial void WhenStreamChanges(nint stream, delegate* unmanaged<nint, nint, void> call, nint loop);
@@ -118,6 +149,10 @@ internal static unsafe partial class Pulse
 
     [LibraryImport(Name, EntryPoint = "pa_stream_connect_record", StringMarshalling = StringMarshalling.Utf8)]
     public static partial int Record(nint stream, string? device, in BufferSizes sizes, uint flags);
+
+    /// <summary>Records a single playback stream. Call before connecting.</summary>
+    [LibraryImport(Name, EntryPoint = "pa_stream_set_monitor_stream")]
+    public static partial int SetMonitorStream(nint stream, uint playing);
 
     [LibraryImport(Name, EntryPoint = "pa_stream_connect_playback", StringMarshalling = StringMarshalling.Utf8)]
     public static partial int Play(
@@ -132,6 +167,10 @@ internal static unsafe partial class Pulse
 
     [LibraryImport(Name, EntryPoint = "pa_stream_write")]
     public static partial int Write(nint stream, short* data, nuint bytes, nint free, long offset, int seek);
+
+    /// <summary>Number of bytes that can be written.</summary>
+    [LibraryImport(Name, EntryPoint = "pa_stream_writable_size")]
+    public static partial nuint GetWritableSize(nint stream);
 
     [LibraryImport(Name, EntryPoint = "pa_stream_drain")]
     public static partial nint Drain(nint stream, delegate* unmanaged<nint, int, nint, void> done, nint loop);
