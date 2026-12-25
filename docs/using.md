@@ -58,6 +58,8 @@ It is meant for sticks that were replaced, and needs a cable. Open **Calibration
 
 Open **OBS overlay**, turn it on and paste the address into a **Browser** source in OBS. If OBS was started first, refresh the page in the properties of the source. Only this computer can open the address (TCP port 47621). If another program uses this port, choose another one there and paste the new address into OBS.
 
+Some games send vibration to the DualSense as sound, and OBS or Discord record it together with the game. On Windows, turn on **Keep vibration out of the stream** on the same page. It mutes both programs on the controller only, you still hear and feel everything.
+
 ## Android app
 
 The phone changes lighting, buttons, triggers, sound and profiles, tests and calibrates the controller, shows its battery and tells when it is low. The controller stays connected to the PC.

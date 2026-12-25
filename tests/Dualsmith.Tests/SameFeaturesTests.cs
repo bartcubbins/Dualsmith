@@ -87,6 +87,9 @@ public partial class SameFeaturesTests
 
         // The audio devices belong to the PC, and the phone does not show addresses or serial numbers.
         "SoundViewModel.Source", "InfoViewModel.ShowSecrets",
+
+        // OBS and Discord run on the PC.
+        "RecordingViewModel.MuteHaptics",
     ];
 
     /// <summary>New settings of a view model must be available in every app.</summary>

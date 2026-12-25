@@ -13,21 +13,25 @@ using Windows.ApplicationModel.DataTransfer;
 
 namespace Dualsmith.Views;
 
-/// <summary>Settings of the OBS overlay.</summary>
+/// <summary>Settings of the OBS overlay and for streaming.</summary>
 public sealed partial class OverlayPage : UserControl
 {
     private OverlayViewModel Vm { get; }
+    private RecordingViewModel Recording { get; }
 
-    public OverlayPage() : this(AppServices.Overlay, AppServices.Settings.Settings.Overlay) { }
+    public OverlayPage() : this(AppServices.Overlay, AppServices.Settings.Settings) { }
 
-    internal OverlayPage(IOverlayServer server, OverlaySettings settings)
+    internal OverlayPage(IOverlayServer server, AppSettings app)
     {
+        var settings = app.Overlay;
         Vm = new OverlayViewModel(
             server,
             settings,
             () => AppServices.Settings.Settings.OwnSkins,
             AppServices.Settings.Save,
             work => DispatcherQueue.Post(() => work()));
+        Recording = new RecordingViewModel(
+            AppPlatform.Current.Sound.Recorders, app, AppServices.Settings.Save);
         InitializeComponent();
         Unloaded += (_, _) => Vm.Dispose();
         Preview.Show(settings);

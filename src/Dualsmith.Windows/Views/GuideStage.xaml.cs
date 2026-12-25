@@ -165,7 +165,8 @@ public sealed partial class GuideStage : UserControl
             // They appear to be on, but no servers are started.
             "phone" => new PhonePage(
                 new RemoteServer(new RemotePads(), new(), () => { }, ""), new() { Enabled = true }),
-            "overlay" => new OverlayPage(new OverlayServer(() => null, new()), new() { Enabled = true }),
+            "overlay" => new OverlayPage(
+                new OverlayServer(() => null, new()), new() { Overlay = new() { Enabled = true } }),
             "settings" => new SettingsPage(isShow: true),
             "paint" => new PaintPage(ctx),
             _ => PadPages.Find(page, profile, ctx, ShowDialog, NavigateTo),

@@ -105,6 +105,7 @@ internal sealed class WindowsSound : ISoundPlatform
 
     public IMotorOutput? OpenMotors(Guid container) => CableMotors.Open(container);
 
+    public IRecorders? Recorders { get; } = new Recorders();
     public IDisposable RaiseThreadPriority() => new SoundThread();
     public IPreciseTimer CreateTimer() => new PreciseTimer();
 }

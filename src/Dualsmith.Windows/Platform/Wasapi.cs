@@ -34,6 +34,39 @@ internal static partial class Wasapi
         return device;
     }
 
+    public static List<IMMDevice> ActiveOutputs(IMMDeviceEnumerator devices)
+    {
+        const uint active = 1;
+        devices.EnumAudioEndpoints(0, active, out var found);
+        found.GetCount(out var count);
+
+        List<IMMDevice> outputs = [];
+        for (var i = 0u; i < count; i++)
+        {
+            found.Item(i, out var device);
+            outputs.Add(device);
+        }
+
+        return outputs;
+    }
+
+    /// <summary>The programs that the volume mixer lists for an output.</summary>
+    public static List<IAudioSessionControl2> Sessions(IMMDevice device)
+    {
+        device.Activate(typeof(IAudioSessionManager2).GUID, 23, 0, out var pointer);
+        Wrap<IAudioSessionManager2>(pointer).GetSessionEnumerator(out var found);
+        found.GetCount(out var count);
+
+        List<IAudioSessionControl2> sessions = [];
+        for (var i = 0; i < count; i++)
+        {
+            found.GetSession(i, out var session);
+            sessions.Add(session);
+        }
+
+        return sessions;
+    }
+
     public static IAudioClient Open(IMMDevice device, uint flags)
     {
         device.Activate(typeof(IAudioClient).GUID, 23, 0, out var pointer);
@@ -228,9 +261,58 @@ internal static partial class Wasapi
     [GeneratedComInterface, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6")]
     internal partial interface IMMDeviceEnumerator
     {
-        void EnumAudioEndpoints(int flow, uint states, out nint devices);
+        void EnumAudioEndpoints(int flow, uint states, out IMMDeviceCollection devices);
         void GetDefaultAudioEndpoint(int flow, int role, out IMMDevice device);
         void GetDevice([MarshalAs(UnmanagedType.LPWStr)] string id, out IMMDevice device);
+    }
+
+    [GeneratedComInterface, Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E")]
+    internal partial interface IMMDeviceCollection
+    {
+        void GetCount(out uint count);
+        void Item(uint index, out IMMDevice device);
+    }
+
+    [GeneratedComInterface, Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F")]
+    internal partial interface IAudioSessionManager2
+    {
+        void GetAudioSessionControl(nint session, uint flags, out nint control);
+        void GetSimpleAudioVolume(nint session, uint flags, out nint volume);
+        void GetSessionEnumerator(out IAudioSessionEnumerator sessions);
+    }
+
+    [GeneratedComInterface, Guid("E2F5BB11-0570-40CA-ACDD-3AA01277DEE8")]
+    internal partial interface IAudioSessionEnumerator
+    {
+        void GetCount(out int count);
+        void GetSession(int index, out IAudioSessionControl2 session);
+    }
+
+    /// <summary>Also provides <see cref="ISimpleAudioVolume"/>.</summary>
+    [GeneratedComInterface, Guid("BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D")]
+    internal partial interface IAudioSessionControl2
+    {
+        void GetState(out int state);
+        void GetDisplayName(out nint name);
+        void SetDisplayName(nint name, nint source);
+        void GetIconPath(out nint path);
+        void SetIconPath(nint path, nint source);
+        void GetGroupingParam(out Guid group);
+        void SetGroupingParam(in Guid group, nint source);
+        void RegisterAudioSessionNotification(nint events);
+        void UnregisterAudioSessionNotification(nint events);
+        void GetSessionIdentifier([MarshalAs(UnmanagedType.LPWStr)] out string id);
+        void GetSessionInstanceIdentifier([MarshalAs(UnmanagedType.LPWStr)] out string id);
+        void GetProcessId(out int process);
+    }
+
+    [GeneratedComInterface, Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8")]
+    internal partial interface ISimpleAudioVolume
+    {
+        void SetMasterVolume(float level, nint source);
+        void GetMasterVolume(out float level);
+        void SetMute([MarshalAs(UnmanagedType.Bool)] bool isMuted, nint source);
+        void GetMute([MarshalAs(UnmanagedType.Bool)] out bool isMuted);
     }
 
     [GeneratedComInterface, Guid("D666063F-1587-4E43-81F1-B948E807363F")]

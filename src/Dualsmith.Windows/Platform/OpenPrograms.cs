@@ -72,7 +72,8 @@ internal sealed class OpenPrograms : IPrograms
         return IsThisApp(file) ? "" : file;
     }
 
-    private static string GetFile(int id)
+    /// <summary>Full path of the program, empty if it cannot be determined.</summary>
+    public static string GetFile(int id)
     {
         if (id == 0) return "";
 

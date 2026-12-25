@@ -237,5 +237,7 @@ public sealed class AppSettings : IUpdateMemory
     public WindowPlace? Window { get; set; }
     public RemoteSettings Remote { get; set; } = new();
     public OverlaySettings Overlay { get; set; } = new();
+    /// <summary>Keeps the haptics of games out of recordings and streams, see <see cref="IRecorders"/>.</summary>
+    public bool MuteHapticsInRecordings { get; set; }
     public Dictionary<string, DeviceProfile> Profiles { get; set; } = new();
 }

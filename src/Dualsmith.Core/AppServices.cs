@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-only
 
+using Dualsmith.Core.Audio;
 using Dualsmith.Core.Background;
 using Dualsmith.Core.Calibration;
 using Dualsmith.Core.DualSense;
@@ -94,6 +95,9 @@ public static class AppServices
     /// <summary>Serves the controller overlay for OBS.</summary>
     public static IOverlayServer Overlay { get; } = Window?.Overlay ?? (IOverlayServer)new OverlayServer(
         () => Selected is { } c ? new OverlayPad(c) : null, Settings.Settings.Overlay);
+
+    private static readonly RecordingWatcher Recordings = new(
+        AppPlatform.Current.Sound.Recorders, () => Settings.Settings.MuteHapticsInRecordings);
 
     public static Updates Updates { get; } = new(
         Settings.Settings, Settings.Save, Updates.Current, Homepage.Releases, () => DateTime.UtcNow);
@@ -258,6 +262,7 @@ public static class AppServices
 
         ShowDemoPads();
         Games.Start();
+        Recordings.Start();
 
         if (Settings.Settings.Remote.Enabled)
         {
@@ -306,6 +311,7 @@ public static class AppServices
         Remote.Dispose();
         Overlay.Stop();
         Games.Dispose();
+        Recordings.Dispose();
         List<DeviceContext> all;
 
         lock (Lock)

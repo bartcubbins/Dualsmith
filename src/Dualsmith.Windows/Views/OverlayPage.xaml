@@ -60,6 +60,15 @@
                         <c:Toggle Header="overlay.LightsOnTheModel" Setting="{x:Bind Vm.Lights}" />
                         <c:Toggle Header="overlay.GlowAndShadow" Setting="{x:Bind Vm.Glow}" />
                     </c:Card>
+                    <c:Card
+                        Title="overlay.SoundOnTheStream"
+                        Glyph="&#xE767;"
+                        Hint="overlay.MuteHapticsLimits"
+                        Visibility="{x:Bind Recording.IsSupported}">
+                        <TextBlock Style="{StaticResource NoteStyle}" Text="{c:T Key=overlay.MuteHapticsNote}" />
+                        <c:Toggle Header="overlay.MuteHaptics" Setting="{x:Bind Recording.MuteHaptics}" />
+                        <InfoBar c:BoundText.Message="{x:Bind Recording.Problem, Mode=OneWay}" IsClosable="False" Severity="Warning" />
+                    </c:Card>
                 </StackPanel>
                 <!--  Follows the appearance in narrow windows.  -->
                 <StackPanel Spacing="12">

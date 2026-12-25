@@ -160,6 +160,9 @@ public interface ISoundPlatform
     /// </summary>
     IMotorOutput? OpenMotors(Guid container);
 
+    /// <summary>Null if the system does not support it.</summary>
+    IRecorders? Recorders => null;
+
     /// <summary>Raises the priority of the current thread until disposed.</summary>
     IDisposable RaiseThreadPriority();
 
@@ -180,6 +183,20 @@ public interface IMotorOutput : IDisposable
     /// </summary>
     /// <returns>False if the controller has disconnected.</returns>
     bool Write(ReadOnlySpan<short> samples);
+}
+
+/// <summary>Programs that record or stream the audio of games, such as OBS and Discord.</summary>
+public interface IRecorders
+{
+    /// <summary>
+    /// Mutes the recording of everything that is sent to a controller, which includes the haptics. The controller itself
+    /// keeps playing. Only affects programs that are recording now.
+    /// </summary>
+    /// <param name="on">False restores what was muted.</param>
+    void Mute(bool on);
+
+    /// <summary>Text key: why something is not muted at the moment. Empty if there is no reason.</summary>
+    string Problem { get; }
 }
 
 /// <summary>More precise than Thread.Sleep.</summary>
