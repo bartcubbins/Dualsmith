@@ -40,6 +40,11 @@ $settings = @'
     "02:DE:50:00:00:01": {
       "Skin": "own-1",
       "Lighting": { "Mode": "Static", "Color": { "R": 0, "G": 80, "B": 255 } },
+      "Emulation": {
+        "HapticsFromSound": true, "AnsweringTriggers": "Right",
+        "LeftTriggerEffect": { "Type": "SlopeFeedback", "Start": 1, "End": 8, "Strength": 2, "StrengthEnd": 8 },
+        "RightTriggerEffect": { "Type": "Weapon", "Start": 2, "End": 6, "Strength": 7 }
+      },
       "Games": [
         {
           "Id": "a", "Name": "Night Rally", "Programs": ["rally.exe"], "Icon": "E804",
@@ -144,6 +149,11 @@ try {
     Save-Window 'tester'
     Select-Item 'Sound'
     Save-Window 'sound'
+    Select-Item 'Emulation'
+    Select-Item 'Effects from the game'
+    Save-Window 'haptics'
+    Select-Item 'Adaptive triggers'
+    Save-Window 'triggers'
 }
 finally {
     foreach ($started in (Get-WindowProcess), $process) {
