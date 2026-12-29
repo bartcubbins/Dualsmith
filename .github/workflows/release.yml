@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 # Started by a commit named "Release 1.2.0" that adds the changelog. Builds the app for Windows, Linux and Android and
-# creates a draft release. Publishing the draft creates the tag.
+# creates a draft release. Publishing the draft creates the tag and starts publish.yml and docs.yml.
 # Without the secrets the release has no Android app and the automatic update is disabled.
 name: Release
 

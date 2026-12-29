@@ -21,6 +21,7 @@ param(
 
 # Defines $root, $version and $release.
 . "$PSScriptRoot\common.ps1"
+. "$PSScriptRoot\store-notes.ps1"
 $id = 'Cubbins.Dualsmith'
 $schema = '1.28.0'
 $file = "Dualsmith-Setup-$version.exe"
@@ -71,6 +72,9 @@ function Get-Description([string]$language) {
     if (-not $text) { throw "No AppDescription in $language" }
     "'$($text.Trim().Replace("'", "''"))'"
 }
+
+# "winget show" displays them. The same text as in the Store, indented for YAML.
+$notes = (Get-StoreNotes "$root\changelog\$version.md") -replace '(?m)^(?=.)', '  '
 
 Save-Manifest '' 'version' 'DefaultLocale: en-US'
 
@@ -125,6 +129,8 @@ Tags:
 - gamepad
 - haptics
 - ps5
+ReleaseNotes: |-
+$notes
 ReleaseNotesUrl: $web/releases/tag/v$version
 "@
 
@@ -135,6 +141,9 @@ ShortDescription: $(Get-Description $language)
 "@
 }
 
-winget validate --manifest $result --disable-interactivity
-if ($LASTEXITCODE -ne 0) { throw 'WinGet does not accept the description' }
+# GitHub runners have no winget. wingetcreate validates the manifest there.
+if (Get-Command winget -ErrorAction SilentlyContinue) {
+    winget validate --manifest $result --disable-interactivity
+    if ($LASTEXITCODE -ne 0) { throw 'WinGet does not accept the description' }
+}
 $result

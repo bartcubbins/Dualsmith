@@ -3,7 +3,8 @@
 
 <#
 .SYNOPSIS
-Makes the commit that starts a release on GitHub: "Release 1.2.0". It holds the new versions and the changelog.
+Makes the commit that starts a release on GitHub: "Release 1.2.0". It holds the new versions and the changelog,
+which is also its description.
 
 .DESCRIPTION
 The version of the protocol goes up by one when the messages between the PC and the phone are not those of the last
@@ -48,7 +49,30 @@ function Get-NextProtocol([string]$text) {
     $number
 }
 
+# The changelog as plain text with short lines, like the descriptions of other commits.
+function Get-Description {
+    # When a message is edited, git takes lines with "#" for comments and removes them.
+    $text = [IO.File]::ReadAllText("$root\$changes") -replace '(?m)^#+ (.*\S)', '$1:' -replace '\*\*'
+    $lines = foreach ($line in $text.Trim() -split '\r?\n') {
+        $indent = ' ' * [regex]::Match($line, '^ *(- )?').Length
+        $row, $words = $line.TrimEnd() -split ' (?=\S)'
+        foreach ($word in $words) {
+            if ("$row $word".Length -gt 72) {
+                $row
+                $row = $indent + $word
+            }
+            else { $row = "$row $word" }
+        }
+        $row
+    }
+    $lines -join "`n"
+}
+
 if (-not (Test-Path "$root\$changes")) { throw "There is no $changes with the text for the users" }
+# Fails early if the text is too long for the Microsoft Store.
+. "$PSScriptRoot/store-notes.ps1"
+Get-StoreNotes "$root/$changes" | Out-Null
+
 if (git -C $root status --porcelain -- $versions) { throw "$versions has other changes, commit them first" }
 
 $text = [IO.File]::ReadAllText("$root\$versions")
@@ -61,8 +85,14 @@ $text = [regex]::Replace($text, '<ProtocolVersion>[^<]*<', "<ProtocolVersion>$Pr
 
 # A new file has to be added before it can be committed.
 git -C $root add -- $changes
-git -C $root commit --quiet --signoff --only --message "Release $Version" -- $versions $changes
-if ($LASTEXITCODE -ne 0) { throw 'git could not make the commit' }
+# As a file, because Windows PowerShell loses the quotes in arguments.
+$message = [IO.Path]::GetTempFileName()
+try {
+    [IO.File]::WriteAllText($message, "Release $Version`n`n$(Get-Description)`n")
+    git -C $root commit --quiet --signoff --only --file $message -- $versions $changes
+    if ($LASTEXITCODE -ne 0) { throw 'git could not make the commit' }
+}
+finally { Remove-Item $message }
 
 git -C $root log -1 --stat --format='%h %s'
 "The app is $Version, the protocol $Protocol"

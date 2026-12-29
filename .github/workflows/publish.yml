@@ -1,0 +1,136 @@
+# SPDX-FileCopyrightText: 2026 Pavlo Dubrova (Cubbins) <pashadubrova@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-only
+
+# Started when a release is published. Sends it to the Microsoft Store and WinGet. The documentation is in docs.yml.
+# The Store job needs the variable STORE_PRODUCT_ID, the WinGet job the secret WINGET_TOKEN.
+# The first version must be submitted to both by hand.
+name: Publication
+run-name: Publication ${{ github.event.release.name }}
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.release.tag_name }}
+
+# Actions are pinned to commits, because tags can be moved and the actions have access to the secrets.
+jobs:
+  store:
+    name: Microsoft Store
+    if: vars.STORE_PRODUCT_ID != '' && !github.event.release.prerelease
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - name: Package
+        shell: pwsh
+        env:
+          IDENTITY: ${{ vars.STORE_IDENTITY }}
+          PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+          PUBLISHER_NAME: ${{ vars.STORE_PUBLISHER_NAME }}
+        run: >-
+          packaging/release/release.ps1 -Store -SkipTests
+          -IdentityName $env:IDENTITY -Publisher $env:PUBLISHER -PublisherName $env:PUBLISHER_NAME
+      - name: To certification
+        shell: pwsh
+        env:
+          TENANT: ${{ secrets.AZURE_AD_TENANT_ID }}
+          CLIENT: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
+          SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
+          PRODUCT: ${{ vars.STORE_PRODUCT_ID }}
+        run: packaging/release/publish-store.ps1
+
+  winget:
+    name: WinGet
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env:
+      HAS_TOKEN: ${{ secrets.WINGET_TOKEN != '' }}
+      WINGET_MODULE: 1.30.320
+      TOOL: https://github.com/microsoft/winget-create/releases/download/v1.28.1.0/wingetcreate.exe
+      TOOL_HASH: 63D980BA79E97042395BD6EB5992C2DB9E01E9E7A8A22958A95C288F27310413
+      # wingetcreate targets an older .NET than the runner has.
+      DOTNET_ROLL_FORWARD: Major
+    steps:
+      - name: No token
+        if: env.HAS_TOKEN != 'true'
+        shell: bash
+        run: echo "::notice::The secret WINGET_TOKEN is not set, so WinGet does not get this version"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.HAS_TOKEN == 'true'
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - name: Description
+        if: env.HAS_TOKEN == 'true'
+        shell: pwsh
+        run: packaging/release/winget.ps1 -Repository $env:GITHUB_REPOSITORY
+      # Only for the checklist of the pull request: if this fails, its items stay empty.
+      - name: Trial installation
+        id: trial
+        if: env.HAS_TOKEN == 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          # The runner has no winget.
+          Install-PSResource Microsoft.WinGet.Client -Version $env:WINGET_MODULE -TrustRepository
+          Repair-WinGetPackageManager -Latest
+          $env:PATH += ";$env:LOCALAPPDATA\Microsoft\WindowsApps"
+          winget settings --enable LocalManifestFiles
+          $manifest = "out/release/winget/manifests/c/Cubbins/Dualsmith/$($env:TAG.TrimStart('v'))"
+          winget validate --manifest $manifest --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { throw 'WinGet does not accept the description' }
+          'validated=true' >> $env:GITHUB_OUTPUT
+          winget install --manifest $manifest --silent --disable-interactivity `
+            --accept-package-agreements --accept-source-agreements
+          if ($LASTEXITCODE -ne 0) { throw 'WinGet did not install the app' }
+          'installed=true' >> $env:GITHUB_OUTPUT
+      - name: Pull request
+        id: pull
+        if: env.HAS_TOKEN == 'true'
+        shell: pwsh
+        env:
+          TOKEN: ${{ secrets.WINGET_TOKEN }}
+          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          $tool = "$env:RUNNER_TEMP/wingetcreate.exe"
+          Invoke-WebRequest $env:TOOL -OutFile $tool
+          if ((Get-FileHash $tool).Hash -ne $env:TOOL_HASH) { throw 'This is not the expected wingetcreate' }
+          $version = $env:TAG.TrimStart('v')
+          $others = gh api --method GET search/issues --jq .total_count `
+            -f 'q=repo:microsoft/winget-pkgs is:pr is:open in:title Cubbins.Dualsmith'
+          "others=$others" >> $env:GITHUB_OUTPUT
+          & $tool submit --prtitle "Update: Cubbins.Dualsmith to $version" --no-open --token $env:TOKEN `
+            "out/release/winget/manifests/c/Cubbins/Dualsmith/$version" | Tee-Object -Variable said
+          if ($LASTEXITCODE -ne 0) { throw 'The pull request was not made' }
+          "number=$([regex]::Match("$said", 'winget-pkgs/pull/(\d+)').Groups[1].Value)" >> $env:GITHUB_OUTPUT
+      # wingetcreate sends the empty template of Microsoft. The pull request is valid without the text too.
+      - name: Text of the pull request
+        if: env.HAS_TOKEN == 'true'
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          NUMBER: ${{ steps.pull.outputs.number }}
+          OTHERS: ${{ steps.pull.outputs.others }}
+          VALIDATED: ${{ steps.trial.outputs.validated }}
+          INSTALLED: ${{ steps.trial.outputs.installed }}
+        run: |
+          packaging/release/winget-text.ps1 -Repository $env:GITHUB_REPOSITORY -NoOthers:($env:OTHERS -eq '0') `
+            -Validated:($env:VALIDATED -eq 'true') -Installed:($env:INSTALLED -eq 'true')
+          if (-not $env:NUMBER) { throw 'wingetcreate did not print the address, add the text by hand' }
+          gh api --method PATCH "repos/microsoft/winget-pkgs/pulls/$env:NUMBER" --silent `
+            -F 'body=@out/release/winget/pull-request.md'
+          if ($LASTEXITCODE -ne 0) { throw 'The text was not saved, add it by hand' }
