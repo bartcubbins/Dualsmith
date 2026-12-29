@@ -41,6 +41,7 @@ public abstract class UsbIpPad : IVirtualPad
             EmulationTarget.DualSense when source != null => new UsbIpDualSense(source),
             EmulationTarget.DualShock4 => new UsbIpDualShock4(new VirtualDualShock4(source?.Pairing, source?.Imu)),
             EmulationTarget.Xbox360 => new UsbIpXbox360(new VirtualXbox360()),
+            EmulationTarget.XboxSeries => new UsbIpXboxSeries(new VirtualXboxSeries(source?.Key)),
             _ => throw new ArgumentOutOfRangeException(nameof(target)),
         };
 
@@ -63,7 +64,8 @@ public abstract class UsbIpPad : IVirtualPad
 
     public abstract void Submit(VirtualState mapped, InputState source, ImuCalibration? imu);
 
-    protected void Send(byte[] report, InputState source) => _server.Send(report, source.ReceivedTicks);
+    /// <param name="report">Null if there is nothing new for the host.</param>
+    protected void Send(byte[]? report, InputState source) => _server.Send(report, source.ReceivedTicks);
 
     public virtual void Dispose()
     {
@@ -89,4 +91,18 @@ internal sealed class UsbIpXbox360(VirtualXbox360 pad) : UsbIpPad(pad)
 
     public override void Submit(VirtualState mapped, InputState source, ImuCalibration? imu) =>
         Send(VirtualXbox360.InputReport(mapped), source);
+}
+
+internal sealed class UsbIpXboxSeries(VirtualXboxSeries pad) : UsbIpPad(pad)
+{
+    protected override PadFeedback? ParseOutput(byte[] output) => pad.Output(output);
+
+    public override void Submit(VirtualState mapped, InputState source, ImuCalibration? imu) =>
+        Send(pad.Update(mapped), source);
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        pad.Dispose();
+    }
 }

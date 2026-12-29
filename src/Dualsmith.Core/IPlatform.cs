@@ -30,6 +30,9 @@ public interface IPlatform : IDisposable
 
     IVirtualPadBackend GetBackend(EmulationTarget target);
 
+    /// <summary>Whether this emulation exists here at all. It may still need a driver.</summary>
+    bool Supports(EmulationTarget target) => true;
+
     /// <param name="error">Text key or message, empty if available.</param>
     bool CanEmulate(EmulationTarget target, out string error);
 

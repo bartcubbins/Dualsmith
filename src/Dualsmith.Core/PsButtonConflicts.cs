@@ -37,7 +37,7 @@ public readonly record struct PsButtonConflicts(bool HasSteam, bool HasGameBar)
     /// </param>
     internal static PsButtonConflicts Find(
         EmulationTarget seen, bool isHidden, Func<bool> steamRuns, Func<bool> gameBarOpens) =>
-        new(!isHidden && steamRuns(), seen == EmulationTarget.Xbox360 && gameBarOpens());
+        new(!isHidden && steamRuns(), seen is EmulationTarget.Xbox360 or EmulationTarget.XboxSeries && gameBarOpens());
 
     private static bool SteamRuns()
     {

@@ -40,6 +40,8 @@ public sealed class UsbIpServer : IDisposable
     private readonly object _lock = new();
     // The host polls, but there is no new data.
     private readonly LinkedList<(uint Id, int Endpoint, int Length)> _waiting = new();
+    // Sent before the input report, in order.
+    private readonly Queue<byte[]> _messages = [];
     private (byte[] Report, long Received)? _unread;
     private Socket? _client;
     private volatile bool _closed;
@@ -73,6 +75,7 @@ public sealed class UsbIpServer : IDisposable
     public UsbIpServer(UsbDevice device)
     {
         _device = device;
+        _device.MessageReady += Queue;
         _listener.Start(1);
         Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
         new Thread(Run) { IsBackground = true, Name = "Virtual USB", Priority = ThreadPriority.AboveNormal }.Start();
@@ -398,8 +401,10 @@ public sealed class UsbIpServer : IDisposable
     }
 
     /// <summary>Queues the newest input report. Replaces one that has not been read yet.</summary>
+    /// <param name="report">Null if the input has not changed.</param>
     /// <param name="received">Arrival time of the original report.</param>
-    public void Send(byte[] report, long received)
+    /// <exception cref="IOException">The driver has disconnected.</exception>
+    public void Send(byte[]? report, long received)
     {
         lock (_lock)
         {
@@ -408,22 +413,50 @@ public sealed class UsbIpServer : IDisposable
                 throw new IOException(Loc.T("emulation.TheVirtualControllerWasDisconnected"));
             }
 
+            if (report == null) return;
+
             _unread = (report, received);
             Deliver();
         }
     }
 
+    private void Queue(byte[] message)
+    {
+        lock (_lock)
+        {
+            if (_closed) return;
+
+            _messages.Enqueue(message);
+            try
+            {
+                Deliver();
+            }
+            catch (SocketException)
+            {
+                // The driver has just disconnected. Run notices it as well.
+            }
+        }
+    }
+
+    // Answers one poll of the host, if there is something new.
     private void Deliver()
     {
-        if (_unread is not var (report, received)) return;
+        if (_messages.Count == 0 && _unread == null) return;
 
         var next = _waiting.FirstOrDefault(w => w.Endpoint == _device.InputEndpoint);
         if (next == default) return;
 
         _waiting.Remove(next);
-        _unread = null;
-        Reply(next.Id, 0, Math.Min(report.Length, next.Length), report);
-        Taken?.Invoke(received);
+        if (_messages.TryDequeue(out var message))
+        {
+            Reply(next.Id, 0, Math.Min(message.Length, next.Length), message);
+        }
+        else if (_unread is var (report, received))
+        {
+            _unread = null;
+            Reply(next.Id, 0, Math.Min(report.Length, next.Length), report);
+            Taken?.Invoke(received);
+        }
     }
 
     private void Cancel(uint id, uint target)

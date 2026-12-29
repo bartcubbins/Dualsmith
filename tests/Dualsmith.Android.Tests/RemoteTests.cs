@@ -671,7 +671,7 @@ public sealed class RemoteTests : IDisposable
                 System.Text.Encoding.UTF8.GetBytes(Messages().ReplaceLineEndings("\r\n"))),
             0,
             8);
-        Assert.Equal("392797D9B6F8E85A", mark);
+        Assert.Equal("BE5D4658264A3CC5", mark);
     }
 
     [Fact]

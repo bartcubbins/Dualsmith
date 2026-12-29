@@ -17,6 +17,7 @@ public class UsbIpServerTests
     {
         EmulationTarget.DualShock4 => new WiredDualShock4(new VirtualDualShock4(null, null)),
         EmulationTarget.Xbox360 => new VirtualXbox360(),
+        EmulationTarget.XboxSeries => new VirtualXboxSeries(),
         _ => new VirtualDualSense(VirtualDualSense.ReadFeatures(_ => null))
     };
 
@@ -90,6 +91,7 @@ public class UsbIpServerTests
     [InlineData(EmulationTarget.DualSense)]
     [InlineData(EmulationTarget.DualShock4)]
     [InlineData(EmulationTarget.Xbox360)]
+    [InlineData(EmulationTarget.XboxSeries)]
     public void SurvivesAnyControlRequest(EmulationTarget target)
     {
         using var server = new UsbIpServer(Device(target));

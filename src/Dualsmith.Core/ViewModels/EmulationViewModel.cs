@@ -42,6 +42,7 @@ public sealed class EmulationViewModel : SettingsGroup
         public string KeyName => KeyNames.GetName(Key.Value);
     }
 
+    /// <summary>All types. Use <see cref="Available"/> to let the user choose.</summary>
     public static readonly EmulationChoice[] Choices =
     [
         new(EmulationTarget.None, "emulation.Off", "emulation.GamesSeeTheRegularDualSense"),
@@ -52,8 +53,13 @@ public sealed class EmulationViewModel : SettingsGroup
             true,
             "emulation.AlreadyOnACable"),
         new(EmulationTarget.DualShock4, "DualShock 4", "emulation.WithGyroscopeTouchpadAndLightbar"),
+        new(EmulationTarget.XboxSeries, "Xbox Series", "emulation.WithTriggerMotorsAndShare", true),
         new(EmulationTarget.Xbox360, "Xbox 360", "emulation.UnderstoodByAlmostEveryGame"),
     ];
+
+    /// <summary>The types that this computer can emulate.</summary>
+    public static IEnumerable<EmulationChoice> Available =>
+        Choices.Where(c => AppPlatform.Current.Supports(c.Target));
 
     public static readonly (TriggerOutputMode, string)[] TriggerModes =
     [
@@ -147,6 +153,7 @@ public sealed class EmulationViewModel : SettingsGroup
     public Setting<bool> Rumble { get; }
     public Setting<double> RumbleStrength { get; }
     public Setting<bool> SwapMotors { get; }
+    public Setting<bool> TriggerMotors { get; }
     public Setting<TriggerSides> AnsweringTriggers { get; }
     public Setting<TriggerAnswer> TriggersAnswerWith { get; }
     public Setting<bool> HapticsFromSound { get; }
@@ -187,7 +194,9 @@ public sealed class EmulationViewModel : SettingsGroup
     // Derived from the settings above.
     public bool LooksLikeSony => _e.LooksLikeSony;
     public bool GameDrivesTriggers => _e.Target == EmulationTarget.DualSense;
-    public bool TriggersAnswer => !GameDrivesTriggers && _e.AnsweringTriggers != TriggerSides.None;
+    public bool HasTriggerMotors => _e.Target == EmulationTarget.XboxSeries;
+    public bool TriggersAnswer => !GameDrivesTriggers
+        && (_e.AnsweringTriggers != TriggerSides.None || (HasTriggerMotors && _e.TriggerMotors));
     public bool UsesThreshold => _e.TriggerMode == TriggerOutputMode.Digital;
     public bool UsesGyro => _e.Gyro != GyroMode.None;
     public bool GyroIsStick => _e.Gyro is GyroMode.RightStick or GyroMode.LeftStick;
@@ -245,6 +254,7 @@ public sealed class EmulationViewModel : SettingsGroup
         Rumble = Edit(() => e.RumbleEnabled, v => e.RumbleEnabled = v);
         RumbleStrength = Edit(() => e.RumbleStrength, v => e.RumbleStrength = v);
         SwapMotors = Edit(() => e.SwapRumbleMotors, v => e.SwapRumbleMotors = v);
+        TriggerMotors = Edit(() => e.TriggerMotors, v => e.TriggerMotors = v);
         AnsweringTriggers = Edit(() => e.AnsweringTriggers, v => e.AnsweringTriggers = v);
         TriggersAnswerWith = Edit(() => e.TriggersAnswerWith, v => e.TriggersAnswerWith = v);
         HapticsFromSound = Edit(() => e.HapticsFromSound, v => e.HapticsFromSound = v);
@@ -329,7 +339,7 @@ public sealed class EmulationViewModel : SettingsGroup
 
     /// <summary>Buttons of the emulated controller with their names.</summary>
     public (VirtualButton, string)[] Targets =>
-        [.. Enum.GetValues<VirtualButton>().Select(b => (b, TargetName(b, _e.LooksLikeSony)))];
+        [.. Enum.GetValues<VirtualButton>().Select(b => (b, TargetName(b, _e.LooksLikeSony, HasTriggerMotors)))];
 
     /// <summary>Same in rows of four. Long names take two cells.</summary>
     public static readonly (VirtualButton Button, int Places)[] TargetGrid =
@@ -344,7 +354,7 @@ public sealed class EmulationViewModel : SettingsGroup
         (VirtualButton.TouchpadClick, 2), (VirtualButton.Keyboard, 2),
     ];
 
-    private static string TargetName(VirtualButton b, bool sony) => b switch
+    private static string TargetName(VirtualButton b, bool sony, bool series) => b switch
     {
         VirtualButton.None => "-",
         VirtualButton.A => sony ? "✕" : "A",
@@ -357,11 +367,12 @@ public sealed class EmulationViewModel : SettingsGroup
         VirtualButton.RightTriggerFull => sony ? "emulation.R2Fully" : "emulation.RTFully",
         VirtualButton.LeftThumb => sony ? "L3" : "LS",
         VirtualButton.RightThumb => sony ? "R3" : "RS",
-        VirtualButton.Back => sony ? "Share" : "Back",
-        VirtualButton.Start => sony ? "Options" : "Start",
+        VirtualButton.Back => sony ? "Share" : series ? "View" : "Back",
+        VirtualButton.Start => sony ? "Options" : series ? "Menu" : "Start",
         VirtualButton.Guide => sony ? "PS" : "Guide",
         VirtualButton.Keyboard => "emulation.KeyOrMouse",
-        VirtualButton.TouchpadClick => sony ? "common.TouchpadPress" : "emulation.BackInsteadOfTouchpad",
+        VirtualButton.TouchpadClick =>
+            sony ? "common.TouchpadPress" : series ? "Share" : "emulation.BackInsteadOfTouchpad",
         VirtualButton.DPadUp => "D-pad ↑",
         VirtualButton.DPadDown => "D-pad ↓",
         VirtualButton.DPadLeft => "D-pad ←",

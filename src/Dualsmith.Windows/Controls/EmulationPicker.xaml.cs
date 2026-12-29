@@ -22,7 +22,10 @@ public sealed partial class EmulationPicker : UserControl
         Vm = vm;
         InitializeComponent();
 
-        foreach (var choice in EmulationViewModel.Choices)
+        // An odd number: the first one, without emulation, takes a row of its own.
+        EmulationChoice[] choices = [.. EmulationViewModel.Available];
+        var first = choices.Length % 2;
+        foreach (var choice in choices)
         {
             var b = (ToggleButton)Repeater.CreateElement((DataTemplate)Resources["Choice"], choice);
             if (choice.IsExperimental)
@@ -30,8 +33,15 @@ public sealed partial class EmulationPicker : UserControl
                 ToolTipService.SetToolTip(b, Loc.T("common.Experimental"));
             }
 
-            Grid.SetColumn(b, _buttons.Count % 2);
-            Grid.SetRow(b, _buttons.Count / 2);
+            var place = _buttons.Count == 0 ? 0 : _buttons.Count + first;
+            if (place % 2 == 0)
+            {
+                Choices.RowDefinitions.Add(new RowDefinition());
+            }
+
+            Grid.SetColumn(b, place % 2);
+            Grid.SetRow(b, place / 2);
+            Grid.SetColumnSpan(b, _buttons.Count == 0 ? 1 + first : 1);
             _buttons.Add((b, choice.Target));
             Choices.Children.Add(b);
         }

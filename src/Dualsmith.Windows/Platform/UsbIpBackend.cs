@@ -130,8 +130,8 @@ public static class UsbIpDriver
 }
 
 /// <summary>
-/// Creates all virtual controllers: Xbox 360, DualShock 4 and a wired DualSense, which lets games use triggers, light,
-/// audio and haptics while the physical controller is connected over Bluetooth.
+/// Creates all virtual controllers: Xbox 360, Xbox Series, DualShock 4 and a wired DualSense, which lets games use
+/// triggers, light, audio and haptics while the physical controller is connected over Bluetooth.
 /// </summary>
 public sealed class UsbIpBackend : IVirtualPadBackend
 {

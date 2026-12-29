@@ -108,6 +108,16 @@ public sealed class EmulationSession : IOutputLayer, IDisposable
             o.RightTrigger = AddFeedback(o.RightTrigger, e.TriggersAnswerWith, o.RumbleLeft, o.RumbleRight);
         }
 
+        // The motor of a trigger overrides the answer to the other motors.
+        if (e.RumbleEnabled && e.TriggerMotors)
+        {
+            o.LeftTrigger = AddMotor(o.LeftTrigger, f.LeftTrigger);
+            o.RightTrigger = AddMotor(o.RightTrigger, f.RightTrigger);
+        }
+
+        TriggerEffect AddMotor(TriggerEffect usual, byte motor) => AddFeedback(
+            usual, e.TriggersAnswerWith, 0, (byte)Math.Clamp(motor * e.RumbleStrength, 0, 255));
+
         if (e.UseGameLightbar && GetLight(f) is { } light)
         {
             (o.LightR, o.LightG, o.LightB) = light;

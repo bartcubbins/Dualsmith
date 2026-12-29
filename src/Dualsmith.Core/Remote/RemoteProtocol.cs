@@ -70,6 +70,7 @@ public sealed record RemotePad(
 
 /// <summary>Controller state other than the input.</summary>
 /// <param name="Game">Id of the active profile, empty for the default settings.</param>
+/// <param name="HasXboxSeries">The PC can emulate an Xbox Series controller.</param>
 public sealed record RemoteState(
     EmulationTarget Emulation = EmulationTarget.None,
     string EmulationError = "",
@@ -79,7 +80,8 @@ public sealed record RemoteState(
     bool MicMuted = false,
     string Game = "",
     TestTone Tone = TestTone.Off,
-    LinkQuality Link = LinkQuality.None);
+    LinkQuality Link = LinkQuality.None,
+    bool HasXboxSeries = false);
 
 /// <summary>A profile that can be activated.</summary>
 /// <param name="Programs">Display names of the games that activate it.</param>

@@ -197,6 +197,7 @@ public static class AppServices
         EmulationTarget.DualSense => "DualSense (USB)",
         EmulationTarget.DualShock4 => "DualShock 4",
         EmulationTarget.Xbox360 => "Xbox 360",
+        EmulationTarget.XboxSeries => "Xbox Series",
         _ => "DualSense",
     };
 

@@ -62,7 +62,9 @@ internal sealed class GamesPage(RemoteClient client, string? part, Action<string
 
         return Ui.Groups(
             Ui.Group("emulation.WhatGamesSee", [
-                .. EmulationViewModel.Choices.Select(Choice),
+                .. EmulationViewModel.Choices
+                    .Where(c => c.Target != EmulationTarget.XboxSeries || Client.State.HasXboxSeries)
+                    .Select(Choice),
                 Ui.ShowWhen(vm, () => vm.Problem != "", new Segment(problem)),
                 Ui.NoteSegment("emulation.OnlineGames"),
                 Client.State.CanHide
@@ -121,6 +123,10 @@ internal sealed class GamesPage(RemoteClient client, string? part, Action<string
             () => vm.Rumble.Value,
             Ui.Slider("emulation.VibrationStrength", 0, 2, 0.05, vm.RumbleStrength, Ui.Percent),
             Ui.Toggle("emulation.SwapTheMotors", vm.SwapMotors)),
+        Ui.ShowWhen(
+            vm,
+            () => vm.Rumble.Value && vm.HasTriggerMotors,
+            Ui.Toggle("emulation.TriggerMotors", vm.TriggerMotors, "emulation.TriggerMotorsNote")),
         .. Ui.ShowAllWhen(
             vm,
             () => vm.Rumble.Value && !vm.GameDrivesTriggers,

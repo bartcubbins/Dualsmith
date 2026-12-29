@@ -31,7 +31,7 @@ public sealed partial class EmulationPage : DevicePage
         InitializeComponent();
         Map.Show(Vm, AppServices.GetSkin(ctx));
 
-        foreach (var choice in EmulationViewModel.Choices)
+        foreach (var choice in EmulationViewModel.Available)
         {
             // In a guide everything is available, because the controller is simulated.
             var obstacle = IsDemo ? "" : EmulationSetup.GetBlockReason(choice.Target);
@@ -45,10 +45,11 @@ public sealed partial class EmulationPage : DevicePage
         Parts.SelectedIndex = Math.Max(0, Parts.Items.Cast<SideItem>().ToList().FindIndex(i => i.Title == part));
 
         // Button names depend on the emulated controller.
-        var sony = Vm.LooksLikeSony;
+        (bool, bool) GetFamily() => (Vm.LooksLikeSony, Vm.HasTriggerMotors);
+        var family = GetFamily();
         Vm.PropertyChanged += (_, _) =>
         {
-            if (frame.Page == this && Vm.LooksLikeSony != sony && !Vm.IsSwitching)
+            if (frame.Page == this && GetFamily() != family && !Vm.IsSwitching)
             {
                 Remake();
             }

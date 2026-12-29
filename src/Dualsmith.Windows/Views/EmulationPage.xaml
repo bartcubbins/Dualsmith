@@ -124,6 +124,11 @@
                                         Step="0.05"
                                         To="2" />
                                     <c:Toggle Header="emulation.SwapTheMotors" Setting="{x:Bind Vm.SwapMotors}" />
+                                    <c:Toggle
+                                        Header="emulation.TriggerMotors"
+                                        Hint="emulation.TriggerMotorsNote"
+                                        Setting="{x:Bind Vm.TriggerMotors}"
+                                        Visibility="{x:Bind Vm.HasTriggerMotors, Mode=OneWay}" />
                                     <c:Combo
                                         Header="emulation.TriggersAnswer"
                                         Hint="emulation.TriggersAnswerNote"

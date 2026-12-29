@@ -18,7 +18,7 @@ public sealed class TrackpadSettings
     public bool NaturalScroll { get; set; } = true;
 }
 
-public enum EmulationTarget { None, Xbox360, DualShock4, DualSense }
+public enum EmulationTarget { None, Xbox360, DualShock4, DualSense, XboxSeries }
 
 /// <summary>Buttons of the virtual controller with XInput names. The UI shows the DS4 names where needed.</summary>
 public enum VirtualButton
@@ -30,7 +30,7 @@ public enum VirtualButton
     LeftThumb, RightThumb,
     Back, Start, Guide,
     DPadUp, DPadDown, DPadLeft, DPadRight,
-    TouchpadClick, // DualShock 4 only, Back on Xbox
+    TouchpadClick, // Back on Xbox 360, Share on Xbox Series
     Keyboard,      // a key or mouse button instead, see ButtonMapping.Key
 }
 
@@ -91,6 +91,10 @@ public sealed class EmulationSettings
     public bool RumbleEnabled { get; set; } = true;
     public double RumbleStrength { get; set; } = 1.0;
     public bool SwapRumbleMotors { get; set; }
+    /// <summary>
+    /// Xbox Series: L2 and R2 respond when the game runs the motors in the triggers of the Xbox controller.
+    /// </summary>
+    public bool TriggerMotors { get; set; } = true;
     /// <summary>
     /// Triggers that respond to the vibration. Xbox and DualShock 4 only, since DualSense games control them directly.
     /// </summary>

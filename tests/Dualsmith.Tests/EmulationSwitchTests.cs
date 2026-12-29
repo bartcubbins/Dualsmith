@@ -95,6 +95,29 @@ public sealed class EmulationSwitchTests : IDisposable
         Assert.Equal(pads, _pads.Connected);
     }
 
+    /// <summary>The motors in the triggers of an Xbox Series controller.</summary>
+    [Fact]
+    public void TriggerMotorsBecomeResistance()
+    {
+        _switch.Start();
+        _pads.Last.Raise(new PadFeedback(0, 0, null, null, null, 0, 255));
+
+        OutputState Apply()
+        {
+            var o = new OutputState();
+            _switch.Session!.Apply(_device, o, 0);
+            return o;
+        }
+
+        var on = Apply();
+        Assert.Equal(
+            (TriggerEffectType.Off, TriggerEffectType.Feedback, 8),
+            (on.LeftTrigger.Type, on.RightTrigger.Type, on.RightTrigger.Strength));
+
+        _profile.Emulation.TriggerMotors = false;
+        Assert.Equal(TriggerEffectType.Off, Apply().RightTrigger.Type);
+    }
+
     [Fact]
     public void DoesNotStartWithoutController()
     {
@@ -139,7 +162,7 @@ public sealed class EmulationSwitchTests : IDisposable
         /// <summary>Reports block while this is reset.</summary>
         public ManualResetEventSlim Answers { get; } = new(true);
 
-        public event Action<PadFeedback>? Feedback { add { } remove { } }
+        public event Action<PadFeedback>? Feedback;
         public event Action<long>? Taken { add { } remove { } }
 
         public void Submit(VirtualState mapped, InputState source, ImuCalibration? imu)
@@ -148,6 +171,8 @@ public sealed class EmulationSwitchTests : IDisposable
             Answers.Wait();
             if (Fails) throw new IOException("unplugged");
         }
+
+        public void Raise(PadFeedback feedback) => Feedback?.Invoke(feedback);
 
         public void Dispose() => gone();
     }

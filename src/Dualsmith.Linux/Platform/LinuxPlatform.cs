@@ -93,6 +93,9 @@ internal sealed class LinuxPlatform : IPlatform
         _ => _xbox
     };
 
+    /// <summary>The Linux driver ignores the motors in the triggers, so Xbox Series has no advantage.</summary>
+    public bool Supports(EmulationTarget target) => target != EmulationTarget.XboxSeries;
+
     public bool CanEmulate(EmulationTarget target, out string error) => GetBackend(target).IsAvailable(out error);
 
     public bool GameBarOpensWithPad => false;

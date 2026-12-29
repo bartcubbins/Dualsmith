@@ -9,7 +9,10 @@ using Dualsmith.Core.Settings;
 
 namespace Dualsmith.Platform;
 
-/// <summary>Virtual Xbox 360 controller that matches a real one using the "xpad" driver.</summary>
+/// <summary>
+/// Virtual Xbox 360 controller that matches a real one using the "xpad" driver. Also replaces Xbox Series in settings
+/// that come from Windows.
+/// </summary>
 internal sealed class XboxBackend : IVirtualPadBackend
 {
     public string Name => "uinput";
@@ -21,7 +24,9 @@ internal sealed class XboxBackend : IVirtualPadBackend
     }
 
     public IVirtualPad Create(EmulationTarget target, DualSenseDevice? device = null) =>
-        target == EmulationTarget.Xbox360 ? new XboxPad() : throw new ArgumentOutOfRangeException(nameof(target));
+        target is EmulationTarget.Xbox360 or EmulationTarget.XboxSeries
+            ? new XboxPad()
+            : throw new ArgumentOutOfRangeException(nameof(target));
 
     public void Dispose() { }
 }

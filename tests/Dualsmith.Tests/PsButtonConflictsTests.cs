@@ -15,6 +15,7 @@ public class PsButtonConflictsTests
     [InlineData(EmulationTarget.DualSense, true, false, false)]
     [InlineData(EmulationTarget.Xbox360, false, true, true)]
     [InlineData(EmulationTarget.Xbox360, true, false, true)]
+    [InlineData(EmulationTarget.XboxSeries, false, true, true)]
     public void NamesOnlyActiveConflicts(EmulationTarget seen, bool isHidden, bool steam, bool gameBar)
     {
         var found = PsButtonConflicts.Find(seen, isHidden, steamRuns: () => true, gameBarOpens: () => true);

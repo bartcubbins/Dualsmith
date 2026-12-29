@@ -133,7 +133,8 @@ public sealed class RemotePads : IRemoteHost
             context.Lighting.MicMuted,
             context.Profile.ActiveGame,
             _sound?.Tone ?? TestTone.Off,
-            context.Device.Link);
+            context.Device.Link,
+            AppPlatform.Current.Supports(EmulationTarget.XboxSeries));
 
         public byte[] LiveState(Quaternion rotation) =>
             Remote.LiveState.Pack(

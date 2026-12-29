@@ -35,7 +35,6 @@
             x:Name="Choices"
             ColumnDefinitions="*,*"
             ColumnSpacing="4"
-            RowDefinitions="*,*"
             RowSpacing="4" />
         <TextBlock c:BoundText.Text="{x:Bind Vm.Error, Mode=OneWay}" Style="{StaticResource NoteStyle}" />
     </StackPanel>

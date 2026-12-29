@@ -41,6 +41,11 @@ public abstract class UsbDevice(byte[] about, byte[] configuration, params strin
     /// <summary>The driver sent an output report.</summary>
     public event Action<byte[]>? OutputReceived;
 
+    /// <summary>The device has a message for the host in addition to its input reports.</summary>
+    public event Action<byte[]>? MessageReady;
+
+    protected void RaiseMessage(byte[] message) => MessageReady?.Invoke(message);
+
     protected void RaiseOutput(ReadOnlySpan<byte> output) => OutputReceived?.Invoke(output.ToArray());
 
     /// <summary>Whether the host may poll this endpoint. It may never have any data.</summary>

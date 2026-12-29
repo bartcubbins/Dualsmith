@@ -9,8 +9,10 @@ namespace Dualsmith.Core.Emulation;
 
 /// <summary>Vibration and light sent by the game.</summary>
 /// <param name="DualSense">Supports all DualSense features instead of only rumble.</param>
+/// <param name="LeftTrigger">Motor in the left trigger, only in the controllers since the Xbox One.</param>
+/// <param name="RightTrigger">The same in the right trigger.</param>
 public sealed record PadFeedback(byte LargeMotor, byte SmallMotor, (byte R, byte G, byte B)? Lightbar, int? PlayerIndex,
-    GameOutput? DualSense = null);
+    GameOutput? DualSense = null, byte LeftTrigger = 0, byte RightTrigger = 0);
 
 /// <summary>A connected virtual controller. Disposing disconnects it.</summary>
 public interface IVirtualPad : IDisposable
